@@ -5,6 +5,7 @@ import { createSupabaseEntities } from "./supabase-entities.js";
 import { createSupabaseSessionService, verifyRequestIdentity } from "./supabase-auth.js";
 import { createSupabaseBrowserClient, createSupabaseRequestClient } from "./supabase-clients.js";
 import { createSupabaseAccountFlows } from "./supabase-account-flows.js";
+import { createIndependentExportReader, exportPersonalRecords } from "./personal-export.js";
 
 export function createIndependentBrowserRuntime(createClient, config, navigation = {}) {
   if (typeof window === "undefined") throw new Error("Browser runtime cannot be instantiated on the server");
@@ -27,5 +28,13 @@ export function createIndependentBrowserRuntime(createClient, config, navigation
 export async function createIndependentRequestRuntime(createClient, config, authorization, options = {}) {
   const client = createSupabaseRequestClient(createClient, config, authorization);
   const user = await verifyRequestIdentity(client, authorization, options);
-  return Object.freeze({ user, entityService: createEntityService(createSupabaseEntities(client)) });
+  const entityService = createEntityService(createSupabaseEntities(client));
+  return Object.freeze({
+    user, entityService,
+    exportPersonalRecords: () => exportPersonalRecords({
+      owner: user.id,
+      readPage: createIndependentExportReader(entityService),
+      verifyOwner: async () => (await verifyRequestIdentity(client, authorization, options)).id,
+    }),
+  });
 }

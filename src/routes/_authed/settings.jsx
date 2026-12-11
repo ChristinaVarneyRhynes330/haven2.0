@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { entityService } from "@/services/entity-service";
+import { exportCurrentUserRecords } from "@/services/personal-export-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -141,17 +142,14 @@ function SettingsPage() {
 
   const exportData = async () => {
     setWorking("export");
+    setError("");
     try {
-      const payload = { exported_at: new Date().toISOString(), profile };
-      for (const name of DATA_ENTITIES) {
-        const result = await entityService.filter(name, {}, { limit: 1000 });
-        payload[name] = Array.isArray(result) ? result : result?.items || [];
-      }
+      const payload = await exportCurrentUserRecords(user?.id);
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `lifeos-export-${dayKey()}.json`;
+      link.download = `haven-personal-records-${dayKey()}.json`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (err) {
