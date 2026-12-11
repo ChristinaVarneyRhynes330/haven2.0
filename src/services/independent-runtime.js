@@ -6,6 +6,7 @@ import { createSupabaseSessionService, verifyRequestIdentity } from "./supabase-
 import { createSupabaseBrowserClient, createSupabaseRequestClient } from "./supabase-clients.js";
 import { createSupabaseAccountFlows } from "./supabase-account-flows.js";
 import { createIndependentExportReader, exportPersonalRecords } from "./personal-export.js";
+import { createPrivateVoiceStorage } from "./private-voice-storage.js";
 
 export function createIndependentBrowserRuntime(createClient, config, navigation = {}) {
   if (typeof window === "undefined") throw new Error("Browser runtime cannot be instantiated on the server");
@@ -14,6 +15,7 @@ export function createIndependentBrowserRuntime(createClient, config, navigation
   return Object.freeze({
     sessionService,
     accountFlows: createSupabaseAccountFlows(client, sessionService, navigation),
+    voiceStorage: createPrivateVoiceStorage(client, sessionService, () => globalThis.crypto.randomUUID()),
     entityService: createEntityService(createSupabaseEntities(client)),
     // Expose only the current session token for same-origin RPC transport.
     // Server endpoints must independently verify it before accessing records.
