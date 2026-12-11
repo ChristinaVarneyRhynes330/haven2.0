@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
+import { createBase44TextProvider } from "@/services/text-ai.server";
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -67,7 +68,7 @@ export const analyzeBrainDump = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ text: z.string().min(1).max(8000) }))
   .handler(async ({ data, context }) => {
-    const result = await context.getBase44().asServiceRole.integrations.Core.InvokeLLM({
+    const result = await createBase44TextProvider(context.getBase44).generateJson({
       prompt: `You are the structuring engine inside a private personal life operating system. The user pasted unstructured thoughts (a "brain dump"). Turn it into a small, useful set of concrete items without inventing anything.
 
 Rules:
@@ -149,7 +150,7 @@ export const assistantChat = createServerFn({ method: "POST" })
       .map((m) => `${m.role === "user" ? "User" : "You"}: ${m.content}`)
       .join("\n");
 
-    const result = await context.getBase44().asServiceRole.integrations.Core.InvokeLLM({
+    const result = await createBase44TextProvider(context.getBase44).generateJson({
       prompt: `You are Genius, the assistant inside a private personal life operating system. Calm, direct, practical. You never shame the user, never pile on lists, and never claim to have done something you have not done — the user confirms every change.
 
 Tone: ${data.guidanceStyle === "direct" ? "direct and concise" : "warm and gentle, but still concise"}.
@@ -225,7 +226,7 @@ export const dailyBriefing = createServerFn({ method: "POST" })
     })
   )
   .handler(async ({ data, context }) => {
-    const result = await context.getBase44().asServiceRole.integrations.Core.InvokeLLM({
+    const result = await createBase44TextProvider(context.getBase44).generateJson({
       prompt: `You are preparing a short morning briefing inside a personal life operating system.
 Tone: ${data.guidanceStyle === "direct" ? "direct" : "calm and gentle"}. Never shame the user. Never invent facts, deadlines or events that are not in the data.
 Today is ${todayISO()}.
