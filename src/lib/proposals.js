@@ -1,4 +1,4 @@
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { combineDateTime, dayKey } from "./format";
 
 /**
@@ -18,7 +18,7 @@ export async function createRecordFromProposal(proposal) {
       ? combineDateTime(proposal.due_date, "09:00")
       : new Date(new Date().setHours(9, 0, 0, 0)).toISOString();
     const end = new Date(new Date(start).getTime() + 60 * 60 * 1000).toISOString();
-    const record = await base44.entities.Event.create({
+    const record = await entityService.create("Event", {
       ...base,
       title: proposal.title,
       description: proposal.detail || "",
@@ -33,7 +33,7 @@ export async function createRecordFromProposal(proposal) {
     const remindAt = proposal.due_date
       ? combineDateTime(proposal.due_date, "09:00")
       : new Date(new Date().setHours(18, 0, 0, 0)).toISOString();
-    const record = await base44.entities.Reminder.create({
+    const record = await entityService.create("Reminder", {
       ...base,
       title: proposal.title,
       note: proposal.detail || "",
@@ -46,7 +46,7 @@ export async function createRecordFromProposal(proposal) {
   }
 
   if (kind === "note" || kind === "idea" || kind === "decision") {
-    const record = await base44.entities.Note.create({
+    const record = await entityService.create("Note", {
       ...base,
       title: proposal.title,
       body: proposal.detail || "",
@@ -56,7 +56,7 @@ export async function createRecordFromProposal(proposal) {
   }
 
   // Everything else is actionable: task, shopping, deadline, follow_up, question, goal
-  const record = await base44.entities.Task.create({
+  const record = await entityService.create("Task", {
     ...base,
     title: proposal.title,
     description: proposal.detail || "",
@@ -90,13 +90,13 @@ export async function saveProposals(items, meta = {}) {
     status: "pending",
     order_index: index,
   }));
-  return base44.entities.Proposal.bulkCreate(rows);
+  return entityService.bulkCreate("Proposal", rows);
 }
 
 /** Approve one proposal: creates the record and marks the proposal approved. */
 export async function approveProposal(proposal) {
   const { type, record } = await createRecordFromProposal(proposal);
-  await base44.entities.Proposal.update(proposal.id, {
+  await entityService.update("Proposal", proposal.id, {
     status: "approved",
     created_record_type: type,
     created_record_id: record.id,
@@ -105,7 +105,7 @@ export async function approveProposal(proposal) {
 }
 
 export async function ignoreProposal(proposal) {
-  return base44.entities.Proposal.update(proposal.id, { status: "ignored" });
+  return entityService.update("Proposal", proposal.id, { status: "ignored" });
 }
 
 /** Compact, factual snapshot handed to the assistant and the briefing. */

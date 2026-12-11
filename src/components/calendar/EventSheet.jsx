@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import {
   Dialog,
   DialogContent,
@@ -83,8 +83,8 @@ export function EventSheet({ open, onOpenChange, event, areas = [], onSaved }) {
         prep_min: form.prep_min ? Number(form.prep_min) : 0,
         travel_min: form.travel_min ? Number(form.travel_min) : 0,
       };
-      if (event?.id) await base44.entities.Event.update(event.id, payload);
-      else await base44.entities.Event.create({ ...payload, recurrence: "none", all_day: false });
+      if (event?.id) await entityService.update("Event", event.id, payload);
+      else await entityService.create("Event", { ...payload, recurrence: "none", all_day: false });
       onSaved?.();
       onOpenChange(false);
     } catch (err) {
@@ -98,7 +98,7 @@ export function EventSheet({ open, onOpenChange, event, areas = [], onSaved }) {
     if (!event?.id) return;
     setSaving(true);
     try {
-      await base44.entities.Event.delete(event.id);
+      await entityService.delete("Event", event.id);
       onSaved?.();
       onOpenChange(false);
     } finally {

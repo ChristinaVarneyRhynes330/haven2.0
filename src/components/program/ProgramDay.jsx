@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Clock, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Surface } from "@/components/shared/Surface";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -62,7 +62,7 @@ export function ProgramDayPage({ day }) {
   };
 
   const addToTasks = async () => {
-    await base44.entities.Task.create({
+    await entityService.create("Task", {
       title: day.activity.title,
       description: day.activity.text,
       priority: "should",

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import {
   Dialog,
   DialogContent,
@@ -83,9 +83,9 @@ export function TaskSheet({ open, onOpenChange, task, areas = [], defaultAreaId,
         waiting_on: form.waiting_on.trim(),
       };
       if (task?.id) {
-        await base44.entities.Task.update(task.id, payload);
+        await entityService.update("Task", task.id, payload);
       } else {
-        await base44.entities.Task.create({
+        await entityService.create("Task", {
           ...payload,
           status: "open",
           source: "manual",
@@ -106,7 +106,7 @@ export function TaskSheet({ open, onOpenChange, task, areas = [], defaultAreaId,
     if (!task?.id) return;
     setSaving(true);
     try {
-      await base44.entities.Task.delete(task.id);
+      await entityService.delete("Task", task.id);
       onSaved?.();
       onOpenChange(false);
     } catch (err) {

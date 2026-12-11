@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Archive, EyeOff, Trash2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import {
   Dialog,
   DialogContent,
@@ -59,8 +59,8 @@ export function LifeAreaSheet({ open, onOpenChange, area, onSaved }) {
         hidden: form.hidden,
         archived: false,
       };
-      if (area?.id) await base44.entities.LifeArea.update(area.id, payload);
-      else await base44.entities.LifeArea.create(payload);
+      if (area?.id) await entityService.update("LifeArea", area.id, payload);
+      else await entityService.create("LifeArea", payload);
       onSaved?.();
       onOpenChange(false);
     } catch (err) {
@@ -74,7 +74,7 @@ export function LifeAreaSheet({ open, onOpenChange, area, onSaved }) {
     if (!area?.id) return;
     setSaving(true);
     try {
-      await base44.entities.LifeArea.update(area.id, { archived: true });
+      await entityService.update("LifeArea", area.id, { archived: true });
       onSaved?.();
       onOpenChange(false);
     } finally {
@@ -86,7 +86,7 @@ export function LifeAreaSheet({ open, onOpenChange, area, onSaved }) {
     if (!area?.id) return;
     setSaving(true);
     try {
-      await base44.entities.LifeArea.delete(area.id);
+      await entityService.delete("LifeArea", area.id);
       onSaved?.();
       onOpenChange(false);
     } finally {

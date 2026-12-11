@@ -1,4 +1,4 @@
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { assistantChat } from "./server-fns";
 import { saveProposals } from "./proposals";
 
@@ -16,7 +16,7 @@ export async function runAssistantTurn({ conversation, message, context, guidanc
   let convo = conversation;
 
   if (!convo?.id) {
-    convo = await base44.entities.Conversation.create({
+    convo = await entityService.create("Conversation", {
       title: message.slice(0, 70),
       messages: [],
       last_message_at: now,
@@ -25,7 +25,7 @@ export async function runAssistantTurn({ conversation, message, context, guidanc
 
   const existing = convo.messages || [];
   const userMessage = { id: uid(), role: "user", content: message, at: now };
-  await base44.entities.Conversation.update(convo.id, {
+  await entityService.update("Conversation", convo.id, {
     messages: [...existing, userMessage],
     last_message_at: now,
   });
@@ -52,7 +52,7 @@ export async function runAssistantTurn({ conversation, message, context, guidanc
     proposal_ids: proposals.map((p) => p.id),
   };
 
-  const updated = await base44.entities.Conversation.update(convo.id, {
+  const updated = await entityService.update("Conversation", convo.id, {
     messages: [...existing, userMessage, assistantMessage],
     last_message_at: assistantMessage.at,
   });
@@ -65,5 +65,5 @@ export async function runAssistantTurn({ conversation, message, context, guidanc
 }
 
 export async function rememberFact(content, source = "assistant") {
-  return base44.entities.AiMemory.create({ content, source, active: true });
+  return entityService.create("AiMemory", { content, source, active: true });
 }

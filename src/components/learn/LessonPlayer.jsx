@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Surface } from "@/components/shared/Surface";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -98,7 +98,7 @@ export function LessonPlayer({ lesson }) {
 
   const addToTasks = async () => {
     try {
-      await base44.entities.Task.create({
+      await entityService.create("Task", {
         title: lesson.title,
         description: [takeaway, reflection].filter(Boolean).join("\n\n"),
         priority: "should",

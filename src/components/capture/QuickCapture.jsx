@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Loader2, Sparkles } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import {
   Sheet,
   SheetContent,
@@ -32,7 +32,7 @@ export function QuickCapture({ open, onOpenChange }) {
   };
 
   const createDump = async (status) =>
-    base44.entities.BrainDump.create({
+    entityService.create("BrainDump", {
       raw_text: text.trim(),
       input_type: "text",
       status,
@@ -47,7 +47,7 @@ export function QuickCapture({ open, onOpenChange }) {
       const dump = await createDump("new");
       const analysis = await analyzeBrainDump({ data: { text: text.trim() } });
       await saveProposals(analysis.items, { source: "brain_dump", dumpId: dump.id });
-      await base44.entities.BrainDump.update(dump.id, { item_count: analysis.items.length });
+      await entityService.update("BrainDump", dump.id, { item_count: analysis.items.length });
       setText("");
       onOpenChange(false);
       navigate({ to: "/brain-dump/$dumpId", params: { dumpId: dump.id } });

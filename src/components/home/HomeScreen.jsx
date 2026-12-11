@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Brain, Clock, Moon, Sunrise } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { Surface, SectionHeader } from "@/components/shared/Surface";
 import { DailyFocusCard, QuickCheckin } from "@/components/home/DailyFocusCard";
@@ -109,9 +109,9 @@ export function HomePage() {
     setSavingCheckin(true);
     try {
       if (todayCheckin?.id) {
-        await base44.entities.Checkin.update(todayCheckin.id, patch);
+        await entityService.update("Checkin", todayCheckin.id, patch);
       } else {
-        await base44.entities.Checkin.create({ day_key: today, kind: "quick", ...patch });
+        await entityService.create("Checkin", { day_key: today, kind: "quick", ...patch });
       }
       await reloadCheckins();
     } finally {
@@ -120,7 +120,7 @@ export function HomePage() {
   };
 
   const toggleTask = async (task) => {
-    await base44.entities.Task.update(task.id, { status: "done", completed_at: new Date().toISOString() });
+    await entityService.update("Task", task.id, { status: "done", completed_at: new Date().toISOString() });
     reloadTasks();
   };
 
