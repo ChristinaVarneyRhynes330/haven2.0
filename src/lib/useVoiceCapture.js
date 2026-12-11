@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { voiceStorage } from "@/services/voice-storage";
 import { transcribeCapture } from "./server-fns";
 
 /**
@@ -33,9 +33,8 @@ export function useVoiceCapture({ onText }) {
         try {
           const blob = new Blob(chunks.current, { type: "audio/webm" });
           const file = new File([blob], "capture.webm", { type: "audio/webm" });
-          const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
-          const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri });
-          const { text } = await transcribeCapture({ data: { file_url: signed_url } });
+          const input = await voiceStorage.prepareRecording(file);
+          const { text } = await transcribeCapture({ data: input });
           if (text) onText?.(text);
           else setError("I couldn't make out any words in that recording.");
         } catch (err) {

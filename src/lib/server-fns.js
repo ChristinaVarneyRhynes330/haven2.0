@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
 import { createBase44TextProvider } from "@/services/text-ai.server";
+import { createBase44VoiceTranscriber } from "@/services/voice-transcription.server";
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -273,8 +274,6 @@ export const transcribeCapture = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(z.object({ file_url: z.string().url().max(2000) }))
   .handler(async ({ data, context }) => {
-    const text = await context.getBase44().asServiceRole.integrations.Core.TranscribeAudio({
-      audio_url: data.file_url,
-    });
+    const text = await createBase44VoiceTranscriber(context.getBase44).transcribe({ file_url: data.file_url });
     return { text: clean(text) };
   });
