@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -143,7 +144,7 @@ function SettingsPage() {
     try {
       const payload = { exported_at: new Date().toISOString(), profile };
       for (const name of DATA_ENTITIES) {
-        const result = await base44.entities[name].filter({}, { limit: 1000 });
+        const result = await entityService.filter(name, {}, { limit: 1000 });
         payload[name] = Array.isArray(result) ? result : result?.items || [];
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
@@ -175,7 +176,7 @@ function SettingsPage() {
 
   const addMemory = async () => {
     if (!newMemory.trim()) return;
-    await base44.entities.AiMemory.create({
+    await entityService.create("AiMemory", {
       content: newMemory.trim(),
       source: "manual",
       active: true,
@@ -185,7 +186,7 @@ function SettingsPage() {
   };
 
   const forgetMemory = async (memory) => {
-    await base44.entities.AiMemory.update(memory.id, { active: false });
+    await entityService.update("AiMemory", memory.id, { active: false });
     reloadMemories();
   };
 
