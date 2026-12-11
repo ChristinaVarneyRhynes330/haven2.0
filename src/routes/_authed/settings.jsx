@@ -160,6 +160,7 @@ function SettingsPage() {
   };
 
   const deleteEverything = async () => {
+    if (import.meta.env.VITE_HAVEN_INDEPENDENT === "true") {setError("Account deletion is disabled in this development pilot.");return;}
     setWorking("delete");
     try {
       for (const name of DATA_ENTITIES) {
@@ -409,7 +410,7 @@ function SettingsPage() {
               <Download className="mt-0.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <div>
                 <p className="text-sm font-medium">Export your data</p>
-                <p className="text-xs text-muted-foreground">A single JSON file with every record.</p>
+                <p className="text-xs text-muted-foreground">Personal entity records as JSON; attachments and login credentials are not included.</p>
               </div>
             </div>
             <Button variant="outline" size="sm" onClick={exportData} disabled={working === "export"} className="rounded-full">
@@ -423,7 +424,7 @@ function SettingsPage() {
               <div>
                 <p className="text-sm font-medium">Your records are yours alone</p>
                 <p className="text-xs text-muted-foreground">
-                  Every record is scoped to your account. Workspace administrators retain platform-level access.
+                  {import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? "The proposed development database uses owner-based access rules. Live isolation testing is required." : "Every record is scoped to your account. Workspace administrators retain platform-level access."}
                 </p>
               </div>
             </div>
@@ -434,12 +435,12 @@ function SettingsPage() {
               <Trash2 className="mt-0.5 h-4 w-4 text-destructive" aria-hidden="true" />
               <div>
                 <p className="text-sm font-medium">Delete all data</p>
-                <p className="text-xs text-muted-foreground">Permanently removes your records, then signs you out.</p>
+                <p className="text-xs text-muted-foreground">{import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? "Disabled in the independent development pilot." : "Permanently removes your records, then signs you out."}</p>
               </div>
             </div>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline" size="sm" className="rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive">
+                <Button variant="outline" size="sm" className="rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive" disabled={import.meta.env.VITE_HAVEN_INDEPENDENT === "true"}>
                   Delete
                 </Button>
               </AlertDialogTrigger>
@@ -492,7 +493,7 @@ function SettingsPage() {
             </span>
           ) : null}
         </div>
-        <Button variant="ghost" onClick={() => logout()} className="gap-1.5 rounded-full text-muted-foreground">
+        <Button variant="ghost" onClick={() => Promise.resolve(logout()).catch(err => setError(err?.message || "Sign-out failed."))} className="gap-1.5 rounded-full text-muted-foreground">
           <LogOut className="h-4 w-4" aria-hidden="true" />
           Sign out
         </Button>

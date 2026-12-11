@@ -1,0 +1,30 @@
+export function assertPilotEnvironment({hostname,confirmed} = {}) {
+  if (hostname !== "localhost" && hostname !== "127.0.0.1" && hostname !== "[::1]") {
+    throw new Error("Independent pilot is restricted to loopback development");
+  }
+  if (confirmed !== "true") throw new Error("Configure a dedicated non-production Supabase project before starting the pilot");
+}
+export function createLazyBindings(getRuntime, isBrowser) {
+  const runtime = () => {
+    if (!isBrowser()) throw new Error("Personal operations cannot run during SSR");
+    return getRuntime();
+  };
+  const access = async () => {
+    const rt = runtime();
+    const state = await rt.sessionService.resolve();
+    if (!state?.user?.id || state.error) throw new Error("Verified session required");
+    return { rt, user: state.user };
+  };
+  const entityService = Object.freeze(Object.fromEntries(
+    ["filter","get","create","update","delete","bulkCreate"].map(method => [method, async (...args) => {
+      const { rt } = await access();
+      return rt.entityService[method](...args);
+    }])
+  ));
+  const sessionService = Object.freeze({
+    resolve: () => isBrowser() ? runtime().sessionService.resolve() : Promise.resolve({user:null,error:null}),
+    logout: (...args) => runtime().sessionService.logout(...args),
+    redirectToLogin: (...args) => runtime().sessionService.redirectToLogin(...args),
+  });
+  return { entityService, sessionService, access };
+}

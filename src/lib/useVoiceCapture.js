@@ -15,6 +15,7 @@ export function useVoiceCapture({ onText }) {
 
   const start = async () => {
     setError("");
+    if (import.meta.env.VITE_HAVEN_INDEPENDENT === "true") {setError("Voice processing is disabled in the independent pilot. You can still type.");return;}
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       setError("This browser can't record audio. You can still type.");
       return;

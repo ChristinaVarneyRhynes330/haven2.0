@@ -8,7 +8,12 @@
     "build": "vite build",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "prepare:independent": "npm install --save-exact @supabase/supabase-js@2.120.0",
+    "dev:independent": "vite dev --config vite.independent.config.js --mode independent",
+    "build:independent": "vite build --config vite.independent.config.js --mode independent",
+    "preview:independent": "vite preview --config vite.independent.config.js --mode independent",
+    "test:migration": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.65",

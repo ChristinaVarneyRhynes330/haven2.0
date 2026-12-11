@@ -1,0 +1,10 @@
+{
+  "name": "haven-independent-local",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "main": "src/independent/server.js",
+  "workers_dev": false,
+  "preview_urls": false
+}

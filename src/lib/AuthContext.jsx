@@ -27,7 +27,7 @@ const AuthContext = createContext(null);
  */
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
-  const { data, error, isPending } = useQuery(authQuery);
+  const { data, error, isPending } = useQuery({ ...authQuery, enabled: typeof window !== "undefined" });
 
   const value = useMemo(
     () => ({
@@ -36,9 +36,14 @@ export function AuthProvider({ children }) {
       isLoadingAuth: isPending,
       authError: data?.error ?? (error ? { type: "unknown", message: error.message ?? "Failed to load session" } : null),
       refresh: () => queryClient.fetchQuery({ ...authQuery, staleTime: 0 }),
-      logout: () => {
-        queryClient.setQueryData(authQuery.queryKey, { user: null, error: null });
-        sessionService.logout(window.location.origin);
+      logout: async () => {
+        if (import.meta.env.VITE_HAVEN_INDEPENDENT === "true") {
+          await sessionService.logout(window.location.origin);
+          queryClient.clear();
+        } else {
+          queryClient.setQueryData(authQuery.queryKey, { user: null, error: null });
+          sessionService.logout(window.location.origin);
+        }
       },
       // Full-page sign-in: /login with the current page as the way back. A hard
       // navigation on purpose — on an app served behind the platform login the
