@@ -1,0 +1,62 @@
+{
+  "name": "ProgramDay",
+  "type": "object",
+  "properties": {
+    "program_id": {
+      "type": "string",
+      "default": "starting-from-zero"
+    },
+    "day_number": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "not_started",
+        "in_progress",
+        "done"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "green"
+      ],
+      "default": "not_started"
+    },
+    "reflection": {
+      "type": "string"
+    },
+    "low_energy": {
+      "type": "boolean"
+    },
+    "completed_at": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "day_number"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

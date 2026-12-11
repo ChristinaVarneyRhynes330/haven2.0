@@ -1,0 +1,207 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+
+    /* Misty rose paper, eggplant ink, olive and raspberry accents */
+    --background: 8 32% 97%;
+    --foreground: 327 24% 14%;
+    --card: 8 38% 99%;
+    --card-foreground: 327 24% 14%;
+    --popover: 8 38% 99%;
+    --popover-foreground: 327 24% 14%;
+    --primary: 327 26% 20%;
+    --primary-foreground: 8 44% 95%;
+    --secondary: 8 20% 93%;
+    --secondary-foreground: 327 22% 20%;
+    --muted: 8 16% 94%;
+    --muted-foreground: 29 12% 38%;
+    --accent: 310 18% 92%;
+    --accent-foreground: 327 22% 18%;
+    --destructive: 345 44% 42%;
+    --destructive-foreground: 8 44% 96%;
+    --border: 5 16% 86%;
+    --input: 5 16% 86%;
+    --ring: 334 32% 48%;
+
+    --chart-1: 115 12% 24%;
+    --chart-2: 334 32% 50%;
+    --chart-3: 199 30% 48%;
+    --chart-4: 310 20% 48%;
+    --chart-5: 201 36% 40%;
+
+    --radius: 1rem;
+
+    --font-heading: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Life Area palette — drawn from the studio palettes, contrast checked on paper */
+    --area-sage: 115 14% 30%;
+    --area-clay: 29 16% 42%;
+    --area-sky: 199 32% 44%;
+    --area-plum: 318 22% 40%;
+    --area-sand: 24 14% 46%;
+    --area-slate: 325 8% 42%;
+    --area-rose: 334 36% 52%;
+    --area-moss: 95 16% 34%;
+    --area-indigo: 201 36% 40%;
+    --area-ember: 310 22% 46%;
+
+    --sidebar-background: 8 34% 98%;
+    --sidebar-foreground: 327 22% 18%;
+    --sidebar-primary: 327 26% 20%;
+    --sidebar-primary-foreground: 8 44% 96%;
+    --sidebar-accent: 8 20% 93%;
+    --sidebar-accent-foreground: 327 22% 18%;
+    --sidebar-border: 5 16% 88%;
+    --sidebar-ring: 334 32% 48%;
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --background: 325 20% 8%;
+    --foreground: 8 34% 91%;
+    --card: 325 18% 11%;
+    --card-foreground: 8 34% 91%;
+    --popover: 325 18% 11%;
+    --popover-foreground: 8 34% 91%;
+    --primary: 334 34% 66%;
+    --primary-foreground: 327 30% 10%;
+    --secondary: 325 12% 16%;
+    --secondary-foreground: 8 30% 90%;
+    --muted: 325 12% 16%;
+    --muted-foreground: 5 12% 64%;
+    --accent: 325 12% 19%;
+    --accent-foreground: 8 30% 90%;
+    --destructive: 345 40% 52%;
+    --destructive-foreground: 8 30% 96%;
+    --border: 325 12% 20%;
+    --input: 325 12% 20%;
+    --ring: 334 34% 60%;
+
+    --chart-1: 115 16% 58%;
+    --chart-2: 334 36% 66%;
+    --chart-3: 199 32% 62%;
+    --chart-4: 310 24% 66%;
+    --chart-5: 201 36% 60%;
+
+    --area-sage: 115 16% 58%;
+    --area-clay: 29 20% 62%;
+    --area-sky: 199 32% 62%;
+    --area-plum: 318 22% 64%;
+    --area-sand: 24 18% 62%;
+    --area-slate: 325 10% 62%;
+    --area-rose: 334 36% 66%;
+    --area-moss: 95 18% 54%;
+    --area-indigo: 201 36% 60%;
+    --area-ember: 310 24% 66%;
+
+    --sidebar-background: 325 18% 10%;
+    --sidebar-foreground: 8 30% 88%;
+    --sidebar-primary: 334 34% 66%;
+    --sidebar-primary-foreground: 327 30% 10%;
+    --sidebar-accent: 325 12% 16%;
+    --sidebar-accent-foreground: 8 30% 88%;
+    --sidebar-border: 325 12% 18%;
+    --sidebar-ring: 334 34% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+    /* A soft watercolour wash, kept faint enough never to touch contrast */
+    background-image:
+      radial-gradient(120% 70% at 100% 0%, hsl(var(--area-plum) / 0.07), transparent 62%),
+      radial-gradient(90% 60% at 0% 100%, hsl(var(--area-rose) / 0.06), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background-color: hsl(var(--area-rose) / 0.22);
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  input, textarea, button, select {
+    font-family: inherit;
+  }
+
+  /* Honour larger system text without breaking layout */
+  @media (min-resolution: 1dppx) {
+    body {
+      font-size: 100%;
+    }
+  }
+}
+
+@layer utilities {
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground;
+  }
+
+  .hairline {
+    @apply border-border/70;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    @apply sr-only;
+  }
+
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  /* Editorial surface used for feature and program panels */
+  .petal {
+    background-image: linear-gradient(
+      150deg,
+      hsl(var(--area-plum) / 0.10),
+      hsl(var(--area-rose) / 0.12) 45%,
+      hsl(var(--area-sky) / 0.08)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
