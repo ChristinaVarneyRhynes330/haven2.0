@@ -1,0 +1,28 @@
+// Independent composition, not yet selected by the live application.
+// The caller supplies the installed, pinned Supabase SDK createClient export.
+import { createEntityService } from "./entity-contract.js";
+import { createSupabaseEntities } from "./supabase-entities.js";
+import { createSupabaseSessionService, verifyRequestIdentity } from "./supabase-auth.js";
+import { createSupabaseBrowserClient, createSupabaseRequestClient } from "./supabase-clients.js";
+
+export function createIndependentBrowserRuntime(createClient, config, navigation = {}) {
+  if (typeof window === "undefined") throw new Error("Browser runtime cannot be instantiated on the server");
+  const client = createSupabaseBrowserClient(createClient, config);
+  return Object.freeze({
+    sessionService: createSupabaseSessionService(client, navigation),
+    entityService: createEntityService(createSupabaseEntities(client)),
+    // Expose only the current session token for same-origin RPC transport.
+    // Server endpoints must independently verify it before accessing records.
+    async getAccessToken() {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      return data?.session?.access_token ?? null;
+    },
+  });
+}
+
+export async function createIndependentRequestRuntime(createClient, config, authorization, options = {}) {
+  const client = createSupabaseRequestClient(createClient, config, authorization);
+  const user = await verifyRequestIdentity(client, authorization, options);
+  return Object.freeze({ user, entityService: createEntityService(createSupabaseEntities(client)) });
+}
