@@ -4,7 +4,7 @@ export function assertPilotEnvironment({hostname,confirmed} = {}) {
   }
   if (confirmed !== "true") throw new Error("Configure a dedicated non-production Supabase project before starting the pilot");
 }
-export function createLazyBindings(getRuntime, isBrowser) {
+export function createLazyBindings(getRuntime, isBrowser, openScope) {
   const runtime = () => {
     if (!isBrowser()) throw new Error("Personal operations cannot run during SSR");
     return getRuntime();
@@ -17,8 +17,10 @@ export function createLazyBindings(getRuntime, isBrowser) {
   };
   const entityService = Object.freeze(Object.fromEntries(
     ["filter","get","create","update","delete","bulkCreate"].map(method => [method, async (...args) => {
-      const { rt } = await access();
-      return rt.entityService[method](...args);
+      const { rt, user } = await access();
+      // Runtime selection is explicit; the pilot supplies a token-pinned scope.
+      const scoped = openScope ? await openScope(rt, user.id) : rt;
+      return scoped.entityService[method](...args);
     }])
   ));
   const sessionService = Object.freeze({

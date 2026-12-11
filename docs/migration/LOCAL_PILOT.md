@@ -17,3 +17,6 @@ References:
 - https://tanstack.com/start/latest/docs/framework/react/guide/hosting
 - https://tanstack.com/start/latest/docs/framework/react/guide/server-entry-point
 - https://developers.cloudflare.com/workers/vite-plugin/reference/api/
+
+## Identity isolation
+The pilot uses a fresh, stateless client for each data operation, pinned to the verified bearer token. If the account changes while obtaining the token, the operation is rejected before data access. Verify this with two synthetic accounts, including a switch while a task save/export is in progress. This adds protection beyond client-side cache clearing but does not replace database RLS or live integration tests.

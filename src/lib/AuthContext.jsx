@@ -27,7 +27,7 @@ const AuthContext = createContext(null);
  */
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
-  const { data, error, isPending } = useQuery({ ...authQuery, enabled: typeof window !== "undefined" });
+  const { data, error, isPending } = useQuery({ ...authQuery, enabled: import.meta.env.VITE_HAVEN_INDEPENDENT !== "true" || typeof window !== "undefined" });
 
   const value = useMemo(
     () => ({

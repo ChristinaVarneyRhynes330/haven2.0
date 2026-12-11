@@ -23,3 +23,13 @@ test("anonymous or incomplete MFA session cannot read or write",async()=>{
   await assert.rejects(b.entityService.create("Task",{}),/Verified session required/);
  }
 });
+test("pilot passes operations through the pinned scope, not the mutable provider",async()=>{
+ let calls=[];
+ const rt={sessionService:{resolve:async()=>({user:{id:"a"},error:null})},entityService:{create:()=>assert.fail("Mutable client used")}};
+ const b=createLazyBindings(()=>rt,()=>true,async(actual,owner)=>{
+   assert.equal(actual,rt);assert.equal(owner,"a");
+   return {entityService:{create:(...a)=>{calls=a;return {id:"new"};}}};
+ });
+ assert.deepEqual(await b.entityService.create("Task",{title:"test"}),{id:"new"});
+ assert.deepEqual(calls,["Task",{title:"test"}]);
+});
