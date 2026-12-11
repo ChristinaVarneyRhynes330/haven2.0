@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { BackLink } from "@/components/shared/PageHeader";
 import { LoadingBlock, ErrorBlock } from "@/components/shared/States";
 import { Composer } from "@/components/assistant/Composer";
@@ -27,7 +27,7 @@ function ConversationPage() {
   const [memoryNote, setMemoryNote] = useState("");
 
   const loadProposals = useCallback(async () => {
-    const result = await base44.entities.Proposal.filter(
+    const result = await entityService.filter("Proposal", 
       { conversation_id: conversationId },
       { sort: "order_index", limit: 80 }
     );
@@ -87,7 +87,7 @@ function ConversationPage() {
   };
 
   const saveEdit = async (proposal) => {
-    await base44.entities.Proposal.update(proposal.id, { title: proposal.title });
+    await entityService.update("Proposal", proposal.id, { title: proposal.title });
     await loadProposals();
   };
 

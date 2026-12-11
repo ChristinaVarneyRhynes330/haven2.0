@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { CalendarDays, CheckCircle2, ListChecks, Moon, Plus, Sparkles } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { SectionHeader, Surface } from "@/components/shared/Surface";
@@ -70,7 +70,7 @@ function TodayPage() {
 
   const toggle = async (task) => {
     const done = task.status === "done";
-    await base44.entities.Task.update(task.id, {
+    await entityService.update("Task", task.id, {
       status: done ? "open" : "done",
       completed_at: done ? "" : new Date().toISOString(),
     });
@@ -81,7 +81,7 @@ function TodayPage() {
     const date = new Date();
     date.setDate(date.getDate() + 1);
     date.setHours(9, 0, 0, 0);
-    await base44.entities.Task.update(task.id, {
+    await entityService.update("Task", task.id, {
       due_date: date.toISOString(),
       postponed_count: (task.postponed_count || 0) + 1,
     });
@@ -89,7 +89,7 @@ function TodayPage() {
   };
 
   const remove = async (task) => {
-    await base44.entities.Task.delete(task.id);
+    await entityService.delete("Task", task.id);
     reload();
   };
 
@@ -102,9 +102,9 @@ function TodayPage() {
     setEnergy(level);
     const existing = checkins[0];
     if (existing?.id) {
-      await base44.entities.Checkin.update(existing.id, { energy: level });
+      await entityService.update("Checkin", existing.id, { energy: level });
     } else {
-      await base44.entities.Checkin.create({ day_key: today, kind: "quick", energy: level });
+      await entityService.create("Checkin", { day_key: today, kind: "quick", energy: level });
     }
     reloadCheckins();
   };

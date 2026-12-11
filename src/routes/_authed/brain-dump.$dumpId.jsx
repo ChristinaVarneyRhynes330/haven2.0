@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, Inbox, Sparkles, Trash2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { PageHeader, BackLink } from "@/components/shared/PageHeader";
 import { EmptyState, LoadingBlock } from "@/components/shared/States";
@@ -29,7 +29,7 @@ function DumpReviewPage() {
 
   const loadProposals = useCallback(async () => {
     try {
-      const result = await base44.entities.Proposal.filter(
+      const result = await entityService.filter("Proposal", 
         { dump_id: dumpId },
         { sort: "order_index", limit: 60 }
       );
@@ -47,7 +47,7 @@ function DumpReviewPage() {
   const decided = proposals.filter((p) => p.status !== "pending");
 
   const refreshProposals = async () => {
-    const result = await base44.entities.Proposal.filter(
+    const result = await entityService.filter("Proposal", 
       { dump_id: dumpId },
       { sort: "order_index", limit: 60 }
     );
@@ -100,7 +100,7 @@ function DumpReviewPage() {
   };
 
   const saveEdit = async (proposal) => {
-    await base44.entities.Proposal.update(proposal.id, {
+    await entityService.update("Proposal", proposal.id, {
       title: proposal.title,
       detail: proposal.detail,
       area_id: proposal.area_id,
@@ -109,7 +109,7 @@ function DumpReviewPage() {
   };
 
   const markReviewed = async () => {
-    await base44.entities.BrainDump.update(dumpId, {
+    await entityService.update("BrainDump", dumpId, {
       status: "reviewed",
       reviewed_at: new Date().toISOString(),
     });
@@ -118,9 +118,9 @@ function DumpReviewPage() {
 
   const deleteDump = async () => {
     for (const proposal of proposals) {
-      await base44.entities.Proposal.delete(proposal.id);
+      await entityService.delete("Proposal", proposal.id);
     }
-    await base44.entities.BrainDump.delete(dumpId);
+    await entityService.delete("BrainDump", dumpId);
     navigate({ to: "/brain-dump" });
   };
 

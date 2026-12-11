@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { ArrowRight, GripVertical, Layers, Plus } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState, LoadingBlock } from "@/components/shared/States";
@@ -33,8 +33,8 @@ function LifeAreasPage() {
     const index = sorted.findIndex((a) => a.id === area.id);
     const swapWith = sorted[index + direction];
     if (!swapWith) return;
-    await base44.entities.LifeArea.update(area.id, { order: index + direction });
-    await base44.entities.LifeArea.update(swapWith.id, { order: index });
+    await entityService.update("LifeArea", area.id, { order: index + direction });
+    await entityService.update("LifeArea", swapWith.id, { order: index });
     reload();
   };
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { ArrowRight, Inbox, Loader2, Mic, Search, Sparkles, Square } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -50,7 +50,7 @@ function BrainDumpPage() {
     setBusy("organizing");
     setError("");
     try {
-      const dump = await base44.entities.BrainDump.create({
+      const dump = await entityService.create("BrainDump", {
         raw_text: text.trim(),
         input_type: voice.transcribing ? "voice" : "text",
         status: "new",
@@ -58,7 +58,7 @@ function BrainDumpPage() {
       });
       const analysis = await analyzeBrainDump({ data: { text: text.trim() } });
       await saveProposals(analysis.items, { source: "brain_dump", dumpId: dump.id });
-      await base44.entities.BrainDump.update(dump.id, { item_count: analysis.items.length });
+      await entityService.update("BrainDump", dump.id, { item_count: analysis.items.length });
       setText("");
       navigate({ to: "/brain-dump/$dumpId", params: { dumpId: dump.id } });
     } catch (err) {
@@ -73,7 +73,7 @@ function BrainDumpPage() {
     setBusy("saving");
     setError("");
     try {
-      const dump = await base44.entities.BrainDump.create({
+      const dump = await entityService.create("BrainDump", {
         raw_text: text.trim(),
         input_type: "text",
         status: "new",

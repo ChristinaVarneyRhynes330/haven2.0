@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Check, Wind } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -23,7 +23,7 @@ function CognitivePage() {
   const [saved, setSaved] = useState(false);
 
   const save = async () => {
-    await base44.entities.Checkin.create({
+    await entityService.create("Checkin", {
       kind: "quick",
       day_key: dayKey(),
       note: note.trim() ? `${activity.title}: ${note.trim()}` : `${activity.title} completed`,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -134,7 +134,7 @@ function Onboarding() {
         timezone: form.timezone || "UTC",
       });
 
-      const existing = await base44.entities.LifeArea.filter({}, { limit: 100 });
+      const existing = await entityService.filter("LifeArea", {}, { limit: 100 });
       const list = Array.isArray(existing) ? existing : existing?.items || [];
       const names = list.map((a) => (a.name || "").toLowerCase());
       const toCreate = areas
@@ -147,7 +147,7 @@ function Onboarding() {
           hidden: false,
           archived: false,
         }));
-      if (toCreate.length) await base44.entities.LifeArea.bulkCreate(toCreate);
+      if (toCreate.length) await entityService.bulkCreate("LifeArea", toCreate);
 
       if (!profile?.ai_personalization_paused) {
         const facts = [];
@@ -155,7 +155,7 @@ function Onboarding() {
           facts.push(`Hardest to manage: ${form.hardest_areas.join(", ")}.`);
         if (form.goals_now.trim()) facts.push(`Current goals: ${form.goals_now.trim()}`);
         if (facts.length) {
-          await base44.entities.AiMemory.create({
+          await entityService.create("AiMemory", {
             content: facts.join(" "),
             source: "onboarding",
             active: true,
@@ -164,7 +164,7 @@ function Onboarding() {
       }
 
       if (form.dump.trim()) {
-        const dump = await base44.entities.BrainDump.create({
+        const dump = await entityService.create("BrainDump", {
           raw_text: form.dump.trim(),
           input_type: "text",
           status: "new",
@@ -173,7 +173,7 @@ function Onboarding() {
         try {
           const analysis = await analyzeBrainDump({ data: { text: form.dump.trim() } });
           await saveProposals(analysis.items, { source: "brain_dump", dumpId: dump.id });
-          await base44.entities.BrainDump.update(dump.id, { item_count: analysis.items.length });
+          await entityService.update("BrainDump", dump.id, { item_count: analysis.items.length });
         } catch {
           // The dump is saved either way; organizing can be retried from the review screen.
         }

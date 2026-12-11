@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Loader2, Sparkles, Volume2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { Surface } from "@/components/shared/Surface";
 import { CheckinScale, ENERGY_WORDS, MOOD_WORDS } from "@/components/shared/CheckinScale";
@@ -69,7 +69,7 @@ function MorningFlow() {
 
   const saveCheckin = async () => {
     if (saved) return;
-    await base44.entities.Checkin.create({
+    await entityService.create("Checkin", {
       kind: "morning",
       day_key: dayKey(),
       energy: energy || undefined,
@@ -90,9 +90,9 @@ function MorningFlow() {
   const favouriteAffirmation = async () => {
     const existing = affirmations.find((a) => a.text === affirmation);
     if (!existing) {
-      await base44.entities.Affirmation.create({ text: affirmation, active: true, favorite: true, custom: false });
+      await entityService.create("Affirmation", { text: affirmation, active: true, favorite: true, custom: false });
     } else {
-      await base44.entities.Affirmation.update(existing.id, { favorite: !existing.favorite });
+      await entityService.update("Affirmation", existing.id, { favorite: !existing.favorite });
     }
     reloadAffirmations();
   };

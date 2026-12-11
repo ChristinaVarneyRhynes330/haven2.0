@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, Moon } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -51,7 +51,7 @@ function EveningReset() {
     const date = new Date();
     date.setDate(date.getDate() + days);
     date.setHours(9, 0, 0, 0);
-    await base44.entities.Task.update(task.id, {
+    await entityService.update("Task", task.id, {
       due_date: date.toISOString(),
       postponed_count: (task.postponed_count || 0) + 1,
     });
@@ -59,7 +59,7 @@ function EveningReset() {
   };
 
   const letGo = async (task) => {
-    await base44.entities.Task.update(task.id, { status: "archived" });
+    await entityService.update("Task", task.id, { status: "archived" });
     reload();
   };
 
@@ -68,7 +68,7 @@ function EveningReset() {
     setError("");
     try {
       if (mental.trim()) {
-        await base44.entities.BrainDump.create({
+        await entityService.create("BrainDump", {
           raw_text: mental.trim(),
           input_type: "text",
           status: "new",
@@ -79,7 +79,7 @@ function EveningReset() {
         const date = new Date();
         date.setDate(date.getDate() + 1);
         date.setHours(9, 0, 0, 0);
-        await base44.entities.Task.create({
+        await entityService.create("Task", {
           title: tomorrowPriority.trim(),
           priority: "must",
           status: "open",
@@ -89,7 +89,7 @@ function EveningReset() {
           subtasks: [],
         });
       }
-      await base44.entities.Checkin.create({
+      await entityService.create("Checkin", {
         kind: "evening",
         day_key: today,
         went_well: wentWell.trim(),

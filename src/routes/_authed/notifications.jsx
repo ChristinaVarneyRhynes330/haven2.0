@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell, Check, Clock, Inbox, X } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState, LoadingBlock } from "@/components/shared/States";
@@ -27,29 +27,29 @@ function NotificationsPage() {
   );
 
   const markRead = async (notification) => {
-    await base44.entities.Notification.update(notification.id, { read: true });
+    await entityService.update("Notification", notification.id, { read: true });
     reload();
   };
 
   const removeNotification = async (notification) => {
-    await base44.entities.Notification.delete(notification.id);
+    await entityService.delete("Notification", notification.id);
     reload();
   };
 
   const completeReminder = async (reminder) => {
-    await base44.entities.Reminder.update(reminder.id, { status: "done" });
+    await entityService.update("Reminder", reminder.id, { status: "done" });
     reloadReminders();
   };
 
   const dismissReminder = async (reminder) => {
-    await base44.entities.Reminder.update(reminder.id, { status: "dismissed" });
+    await entityService.update("Reminder", reminder.id, { status: "dismissed" });
     reloadReminders();
   };
 
   const snoozeReminder = async (reminder) => {
     const until = new Date();
     until.setHours(until.getHours() + 1);
-    await base44.entities.Reminder.update(reminder.id, {
+    await entityService.update("Reminder", reminder.id, {
       status: "snoozed",
       snooze_until: until.toISOString(),
     });

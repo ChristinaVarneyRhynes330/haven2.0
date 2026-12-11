@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Circle, Coffee, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -46,7 +46,7 @@ function FocusPage() {
 
   const persistSubtasks = async (next) => {
     setSubtasks(next);
-    await base44.entities.Task.update(taskId, { subtasks: next });
+    await entityService.update("Task", taskId, { subtasks: next });
     reload();
   };
 
@@ -68,12 +68,12 @@ function FocusPage() {
   };
 
   const saveNotes = async () => {
-    await base44.entities.Task.update(taskId, { notes });
+    await entityService.update("Task", taskId, { notes });
     reload();
   };
 
   const completeTask = async () => {
-    await base44.entities.Task.update(taskId, {
+    await entityService.update("Task", taskId, {
       status: done ? "open" : "done",
       completed_at: done ? "" : new Date().toISOString(),
     });

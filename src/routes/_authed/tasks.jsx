@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ListChecks, Plus } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/shared/States";
@@ -113,7 +113,7 @@ function TasksPage() {
 
   const toggle = async (task) => {
     const done = task.status === "done";
-    await base44.entities.Task.update(task.id, {
+    await entityService.update("Task", task.id, {
       status: done ? "open" : "done",
       completed_at: done ? "" : new Date().toISOString(),
     });
@@ -125,7 +125,7 @@ function TasksPage() {
     const date = new Date();
     date.setDate(date.getDate() + 1);
     date.setHours(9, 0, 0, 0);
-    await base44.entities.Task.update(task.id, {
+    await entityService.update("Task", task.id, {
       due_date: date.toISOString(),
       postponed_count: (task.postponed_count || 0) + 1,
     });
@@ -133,7 +133,7 @@ function TasksPage() {
   };
 
   const remove = async (task) => {
-    await base44.entities.Task.delete(task.id);
+    await entityService.delete("Task", task.id);
     reload();
     reloadDone();
   };

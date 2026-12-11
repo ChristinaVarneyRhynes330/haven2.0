@@ -11,7 +11,7 @@ import { useAreas } from "@/lib/useAreas";
 import { areaSoft } from "@/lib/design";
 import { cn } from "@/lib/utils";
 import { fmtDate, fmtTime, isOverdue } from "@/lib/format";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 
 export const Route = createFileRoute("/_authed/life-areas/$areaId")({
   head: () => ({ meta: [{ title: "Life area · LifeOS" }] }),
@@ -35,7 +35,7 @@ function LifeAreaPage() {
   const overdue = open.filter((t) => t.due_date && isOverdue(t.due_date));
 
   const toggle = async (task) => {
-    await base44.entities.Task.update(task.id, {
+    await entityService.update("Task", task.id, {
       status: task.status === "done" ? "open" : "done",
       completed_at: new Date().toISOString(),
     });
