@@ -41,3 +41,7 @@ No real database, authentication, deployed preview, production build or end-to-e
 - Candidate column grants now forbid direct user writes to id, created_by_id, created_date, updated_date. RLS remains the row ownership boundary. Trusted import must use a separate controlled procedure, never a browser service-role key.
 - Remaining direct dependencies include auth, storage/voice capture, AI, request middleware, runtime and settings purge. Production parity not verified.
 - Run `docs/migration/check-schema-candidate.sql` only against a disposable local database after installing the candidate; it checks catalog structure and effective privileges, not real JWT isolation. Follow with two-user integration tests.
+
+## Phase 3 — authentication boundary started
+- `src/services/session-contract.js` and `session-service.js` isolate the existing browser session lookup, logout and redirect semantics; AuthContext now uses that boundary. Existing user shape, anonymous behavior, not-registered errors and outage behavior are preserved. Login, registration, password reset, OAuth, MFA, server bearer-token verification and consent still require independent implementations; no auth provider switch.
+- `tests/session-service.test.mjs` covers those session behaviors. `tests/no-direct-entities.test.mjs` guards direct browser SDK entity access except the explicit binding and legacy Settings purge. Run `node --test tests/*.test.mjs`. These tests do not validate the full application or a live database.
