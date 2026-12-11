@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { useCollection } from "@/lib/data";
 import { LESSONS, LESSON_COUNT } from "@/lib/lessons";
 
@@ -19,9 +19,9 @@ export function useLessons() {
   const save = async (lessonId, patch) => {
     const existing = byLesson.get(lessonId);
     if (existing?.id) {
-      await base44.entities.LessonProgress.update(existing.id, patch);
+      await entityService.update("LessonProgress", existing.id, patch);
     } else {
-      await base44.entities.LessonProgress.create({ lesson_id: lessonId, ...patch });
+      await entityService.create("LessonProgress", { lesson_id: lessonId, ...patch });
     }
     await reload();
   };

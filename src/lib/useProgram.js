@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 import { useCollection } from "@/lib/data";
 import { PROGRAM, PROGRAM_DAYS } from "@/lib/program";
 
@@ -23,9 +23,9 @@ export function useProgram() {
   const setDay = async (dayNumber, patch) => {
     const existing = byDay.get(Number(dayNumber));
     if (existing?.id) {
-      await base44.entities.ProgramDay.update(existing.id, patch);
+      await entityService.update("ProgramDay", existing.id, patch);
     } else {
-      await base44.entities.ProgramDay.create({
+      await entityService.create("ProgramDay", {
         program_id: PROGRAM.id,
         day_number: Number(dayNumber),
         ...patch,

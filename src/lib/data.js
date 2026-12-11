@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { entityService } from "@/services/entity-service";
 
 /**
  * Small data layer so pages never call the SDK inline.
@@ -21,7 +21,7 @@ export function useCollection(entityName, query = {}, options = {}) {
 
   const reload = useCallback(async () => {
     try {
-      const result = await base44.entities[entityName].filter(query, options);
+      const result = await entityService.filter(entityName, query, options);
       if (!alive.current) return;
       setItems(Array.isArray(result) ? result : result?.items || []);
       setError(null);
@@ -48,7 +48,7 @@ export function useProfile() {
 
   const load = useCallback(async () => {
     try {
-      const result = await base44.entities.Profile.filter({}, { limit: 1 });
+      const result = await entityService.filter("Profile", {}, { limit: 1 });
       const list = Array.isArray(result) ? result : result?.items || [];
       setProfile(list[0] || null);
       setError(null);
@@ -66,12 +66,12 @@ export function useProfile() {
   const save = useCallback(
     async (patch) => {
       if (profile?.id) {
-        const updated = await base44.entities.Profile.update(profile.id, patch);
+        const updated = await entityService.update("Profile", profile.id, patch);
         const next = { ...profile, ...patch, ...(updated || {}) };
         setProfile(next);
         return next;
       }
-      const created = await base44.entities.Profile.create(patch);
+      const created = await entityService.create("Profile", patch);
       setProfile(created);
       return created;
     },
@@ -94,7 +94,7 @@ export function useRecord(entityName, id) {
       return;
     }
     try {
-      const result = await base44.entities[entityName].get(id);
+      const result = await entityService.get(entityName, id);
       setRecord(result);
       setError(null);
     } catch (err) {
