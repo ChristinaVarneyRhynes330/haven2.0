@@ -13,6 +13,7 @@ test("browser client uses PKCE; request client is stateless and user scoped", ()
   const browser = createSupabaseBrowserClient(factory,config)[2];
   assert.equal(browser.auth.flowType,"pkce");
   assert.equal(browser.auth.persistSession,true);
+  assert.equal(browser.auth.detectSessionInUrl,false);
   const server = createSupabaseRequestClient(factory,config,"Bearer a.b.c")[2];
   assert.equal(server.global.headers.Authorization,"Bearer a.b.c");
   assert.equal(server.auth.persistSession,false);

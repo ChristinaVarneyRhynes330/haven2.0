@@ -16,7 +16,7 @@ export function validateSupabaseConfig(config={}) {
 export function createSupabaseBrowserClient(createClient,config) {
   if(typeof createClient!=="function")throw new TypeError("Supabase client factory required");
   const {url,publishableKey}=validateSupabaseConfig(config);
-  return createClient(url,publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+  return createClient(url,publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:"pkce"}});
 }
 
 export function createSupabaseRequestClient(createClient,config,authorizationHeader) {
