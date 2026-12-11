@@ -1,7 +1,8 @@
 // Explicit, local-only independent pilot. The normal vite.config.js is untouched.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
+import { validateSupabaseConfig } from "./src/services/supabase-clients.js";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -33,8 +34,28 @@ const exact = {
   "base44:document": "no-platform-document.jsx",
 };
 
-export default defineConfig({
-  define: { "import.meta.env.VITE_HAVEN_INDEPENDENT": JSON.stringify("true") },
+export default defineConfig(({ mode }) => {
+  // Resolve the same public configuration for the browser and SSR worker.
+  // Validate at startup rather than failing inside an authenticated route.
+  const env = loadEnv(mode, abs("./"), "VITE_");
+  if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error("HAVEN: VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are required in .env.independent.local or the process environment.");
+  }
+  if (env.VITE_HAVEN_DEV_PROJECT_CONFIRMED !== "true") {
+    throw new Error("HAVEN: set VITE_HAVEN_DEV_PROJECT_CONFIRMED=true only for a dedicated development project.");
+  }
+  const { url, publishableKey } = validateSupabaseConfig({
+    url: env.VITE_SUPABASE_URL.trim(),
+    publishableKey: env.VITE_SUPABASE_PUBLISHABLE_KEY.trim(),
+  });
+  return {
+  envDir: abs("./"),
+  define: {
+    "import.meta.env.VITE_HAVEN_INDEPENDENT": JSON.stringify("true"),
+    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(url),
+    "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(publishableKey),
+    "import.meta.env.VITE_HAVEN_DEV_PROJECT_CONFIRMED": JSON.stringify("true"),
+  },
   resolve: { alias: [
     ...Object.entries(exact).map(([find, file]) => ({ find, replacement: local(file) })),
     { find: "@", replacement: abs("./src") },
@@ -55,4 +76,5 @@ export default defineConfig({
     tanstackStart({ srcDirectory: "src", server: { entry: "./independent/server.js" } }),
     react(),
   ],
+  };
 });
