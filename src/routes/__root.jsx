@@ -45,7 +45,7 @@ function RootComponent() {
 // The document. There is no index.html: the server renders <html> from here.
 function RootDocument({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-haven={import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? "independent" : undefined} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

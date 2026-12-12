@@ -3,9 +3,9 @@
  * Renaming the product = editing this file only.
  */
 export const BRAND = {
-  name: "LifeOS",
-  isWorkingName: true,
-  promise: "Your life. Organized. Prioritized. Remembered.",
+  name: import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? "HAVEN" : "LifeOS",
+  isWorkingName: import.meta.env.VITE_HAVEN_INDEPENDENT !== "true",
+  promise: import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? "The Art & Science of Rebuilding Your Life" : "Your life. Organized. Prioritized. Remembered.",
   philosophy:
     "You shouldn't have to organize yourself before the app can help.",
   assistantName: "Genius",

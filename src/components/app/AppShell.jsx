@@ -1,6 +1,7 @@
 import { useRouterState } from "@tanstack/react-router";
 import { MobileNav, SidebarNav } from "./Navigation";
 import { ShellHeader } from "./ShellHeader";
+import { HavenShell } from "@/components/haven/HavenShell";
 
 /** Flows that take over the screen and hide the app chrome. */
 const IMMERSIVE = ["/onboarding", "/morning", "/evening", "/focus"];
@@ -8,6 +9,11 @@ const IMMERSIVE = ["/onboarding", "/morning", "/evening", "/focus"];
 const STUDIO = ["/learn"];
 
 export function AppShell({ children }) {
+  if (import.meta.env.VITE_HAVEN_INDEPENDENT === "true") return <HavenShell>{children}</HavenShell>;
+  return <LegacyAppShell>{children}</LegacyAppShell>;
+}
+
+function LegacyAppShell({ children }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const immersive = IMMERSIVE.some((p) => pathname.startsWith(p));
   const studio = STUDIO.some((p) => pathname.startsWith(p));
