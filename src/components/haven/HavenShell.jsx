@@ -30,15 +30,20 @@ export function HavenShell({children}){
   },[view,ready]);
   useEffect(()=>{setMobile(false);setOpen(false);},[pathname]);
   const previousPath=useRef(pathname);
-  useEffect(()=>{if(previousPath.current==="/settings"&&pathname!=="/settings")reload();previousPath.current=pathname;},[pathname,reload]);
+  useEffect(()=>{if(["/settings","/onboarding"].includes(previousPath.current)&&pathname!==previousPath.current)reload();previousPath.current=pathname;},[pathname,reload]);
   const reduced=view.motion==="reduced"||Boolean(profile?.reduced_motion);
+  const high=view.contrast==="high"||Boolean(profile?.high_contrast);
+  const larger=Boolean(profile?.larger_text);
   useEffect(()=>{
     const root=document.documentElement;
     root.dataset.havenMotion=reduced?"reduced":"system";
-    return ()=>{delete root.dataset.havenMotion;};
-  },[reduced]);
+    root.dataset.havenContrast=high?"high":"rich";
+    root.dataset.havenText=larger?"large":"normal";
+    return ()=>{delete root.dataset.havenMotion;delete root.dataset.havenContrast;delete root.dataset.havenText;};
+  },[reduced,high,larger]);
   const patch=(value)=>setView(v=>normalizeView({...v,...value}));
-  const attributes={"data-density":view.density,"data-contrast":view.contrast,"data-plain":view.plain?"true":"false","data-focus":view.focus?"true":"false"};
+  const attributes={"data-density":view.density,"data-contrast":high?"high":"rich","data-plain":view.plain?"true":"false","data-focus":view.focus?"true":"false"};
+  if(pathname==="/onboarding")return <div className="haven-onboarding-shell" {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main">{children}</main></div>;
   if(studio||immersive)return <div className="haven-legacy-flow" {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main" className={immersive?"mx-auto max-w-3xl px-4 py-6 sm:px-6":""}>{children}</main><Link className="haven-return" to={studio?"/academy":"/execution"}>Return to {studio?"Academy":"Execution"}</Link></div>;
   return <div className="haven-shell haven-experience" {...attributes}>
     <a className="sr-only-focusable fixed top-2 left-2 z-50 haven-button" href="#main">Skip to content</a>
@@ -58,6 +63,7 @@ export function HavenShell({children}){
       <label>Contrast <select value={view.contrast} onChange={e=>patch({contrast:e.target.value})}><option value="rich">Editorial</option><option value="high">High contrast</option></select></label>
       <label>Motion <select value={view.motion} onChange={e=>patch({motion:e.target.value})}><option value="system">Follow system</option><option value="reduced">Reduce motion</option></select></label>
       {profile?.reduced_motion&&<p>Reduced motion is also enabled in your profile.</p>}
+      {profile?.high_contrast&&<p>High contrast is enabled in your profile.</p>}
       <label><input type="checkbox" checked={view.plain} onChange={e=>patch({plain:e.target.checked})}/> Plain-language workspace labels</label>
       <label><input type="checkbox" checked={view.focus} onChange={e=>patch({focus:e.target.checked})}/> Focus layout (hide side navigation)</label>
       <button className="haven-inline" type="button" onClick={()=>setView(DEFAULT_VIEW)}>Reset display preferences</button>

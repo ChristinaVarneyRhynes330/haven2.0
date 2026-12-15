@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function PageHeader({ eyebrow, title, description, actions, className, children }) {
   return (
-    <header className={cn("space-y-3", className)}>
+    <header className={cn("space-y-3", import.meta.env.VITE_HAVEN_INDEPENDENT==="true" && "haven-editorial-header", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}

@@ -29,7 +29,7 @@ function ProgressCard(){
 }
 
 export function Headquarters(){
-  const {profile}=useProfile();
+  const {profile,loading:profileLoading,error:profileError}=useProfile();
   const [choice,setChoice]=useState(null);
   const [capacity,setCapacity]=useState(null);
   const [saveState,setSaveState]=useState({key:null,status:"idle"});
@@ -49,6 +49,7 @@ export function Headquarters(){
   const name=profile?.preferred_name?.trim();
   return <div className="haven-pages">
     <HavenAtlas name={name} onChoose={chooseDepartment}/>
+    {!profileLoading&&!profileError&&profile?.onboarding_complete!==true&&<section className="haven-first-invitation"><div><p className="haven-kicker">An optional beginning</p><h2>Make this space your own.</h2><p>Five small questions. Preview one action, the spaces you choose, and a moment for yourself.</p></div><Link to="/onboarding" className="haven-button">Personalize my space <ArrowRight size={17}/></Link></section>}
     <section id="haven-start" className="haven-start haven-surface" aria-labelledby="haven-start-title">
       <div className="haven-start-intro"><p className="haven-kicker">A guided beginning · No prerequisites</p><h2 id="haven-start-title" tabIndex={-1}>What would help you most right now?</h2><p>Choose what feels useful today. This is a starting point, not a commitment or a score.</p></div>
       <fieldset disabled={saving.current}><legend>01 / Choose a direction</legend><div className="haven-choices">{PATHWAYS.map(p=><label className="haven-choice" key={p.id} data-selected={choice===p.id}><input type="radio" name="haven-direction" checked={choice===p.id} onChange={()=>choose(p.id)}/><span><strong>{p.title}</strong><small>{p.description}</small></span></label>)}</div></fieldset>

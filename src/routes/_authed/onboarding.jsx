@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { FirstDay } from "@/components/haven/FirstDay";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
 import { entityService } from "@/services/entity-service";
@@ -51,8 +52,8 @@ const HARDEST = [
 const STEPS = ["Welcome", "You", "Rhythm", "Guidance", "Areas", "Context", "First dump"];
 
 export const Route = createFileRoute("/_authed/onboarding")({
-  head: () => ({ meta: [{ title: "Set up · LifeOS" }] }),
-  component: Onboarding,
+  head: () => ({ meta: [{ title: import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? "Your beginning · HAVEN" : "Set up · LifeOS" }] }),
+  component: import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? FirstDay : Onboarding,
 });
 
 function Onboarding() {

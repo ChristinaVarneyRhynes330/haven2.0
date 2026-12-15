@@ -9,6 +9,7 @@ export function Surface({ as: As = "div", className, children, ...props }) {
     <As
       className={cn(
         "rounded-2xl border border-border/70 bg-card shadow-soft",
+        import.meta.env.VITE_HAVEN_INDEPENDENT==="true" && "haven-material",
         className
       )}
       {...props}
