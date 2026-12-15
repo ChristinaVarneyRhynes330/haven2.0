@@ -11,6 +11,7 @@ import { fmtDate, fmtTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { isSnapshot } from "@/components/haven/money-snapshot.js";
 import { isExperiment,isObservation } from "@/components/haven/income-experiment.js";
+import { isSystem,isPractice } from "@/components/haven/personal-system.js";
 const independent=import.meta.env.VITE_HAVEN_INDEPENDENT==="true";
 
 const TYPES = [
@@ -83,17 +84,17 @@ function SearchPage() {
     }
     if (include("note")) {
       notes
-        .filter((n) => (!independent||!isObservation(n))&&(has(n.title) || has(n.body)))
+        .filter((n) => (!independent||(!isObservation(n)&&!isPractice(n)))&&(has(n.title) || has(n.body)))
         .slice(0, 20)
         .forEach((n) =>
           list.push({
             key: `note-${n.id}`,
             kind: "note",
             title: n.title,
-            meta: independent&&isExperiment(n)?"Identity & Income · saved experiment":independent&&isSnapshot(n)?"Financial Lab · saved snapshot":(n.body || "").slice(0, 70),
+            meta: independent&&isSystem(n)?"Personal systems · saved version":independent&&isExperiment(n)?"Identity & Income · saved experiment":independent&&isSnapshot(n)?"Financial Lab · saved snapshot":(n.body || "").slice(0, 70),
             area: byId[n.area_id],
-            to: independent&&isExperiment(n)?"/income-lab":independent&&isSnapshot(n)?"/financial-lab":`/life-areas/${n.area_id || ""}`,
-            search: independent&&isExperiment(n)?{experiment:n.id}:independent&&isSnapshot(n)?{snapshot:n.id}:undefined,
+            to: independent&&isSystem(n)?"/systems":independent&&isExperiment(n)?"/income-lab":independent&&isSnapshot(n)?"/financial-lab":`/life-areas/${n.area_id || ""}`,
+            search: independent&&isSystem(n)?{system:n.id}:independent&&isExperiment(n)?{experiment:n.id}:independent&&isSnapshot(n)?{snapshot:n.id}:undefined,
           })
         );
     }

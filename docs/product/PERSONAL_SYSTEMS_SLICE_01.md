@@ -1,0 +1,9 @@
+# Personal Systems Builder — functional slice 01
+
+Independent pilot, no design overhaul. Uses existing owner-scoped Note and Task entities and existing authentication. No paid services, new packages, schema changes, notifications, automated recurrence, or AI.
+
+Create an optional personal system: purpose, cue, minimum/standard/recovery modes, fallback, resources and review cue/interval. Link an available life area or leave unassigned. No inferred defaults beyond the title. Revisions create separate version records with a previous-version pointer, preserving original records. Practice records distinguish planned/tried/used/skipped/paused, include reflection and optional user-entered next action and effort. A practice entry never completes a task or implies progress. Separate confirmation adds one unscheduled action per practice entry; skipped/paused entries cannot create actions. A missing mode cannot create an action. Action links are retained via tags; sequential retries reuse records. No recurring jobs.
+
+Versioned JSON in Notes is transitional storage, not a dedicated systems schema. Same-origin Web Locks when available and token-pinned operations, but no cross-device transaction protection or recovery of in-memory request IDs after reload. History bounded to latest 200 notes and 100 practice records per version; older records remain in existing storage/export. Search opens saved versions; practice entries reopen in the parent version. Connected from Executive Function, Academy days 16/27/29, Execution and sidebar. User can revise a version, revisit a previous version and choose another mode with a new practice record.
+
+Eight pure model/service checks executed in the tool runtime against the equivalent model functions; Node test fixtures added. Full build, route generation, local browser, real database roundtrip and accumulated integration checks remain outstanding.
