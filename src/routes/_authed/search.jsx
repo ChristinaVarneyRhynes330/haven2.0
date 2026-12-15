@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CalendarDays, Inbox, Layers, ListChecks, NotebookPen, Search, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/States";
@@ -9,6 +9,8 @@ import { useCollection } from "@/lib/data";
 import { useAreas } from "@/lib/useAreas";
 import { fmtDate, fmtTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { isSnapshot } from "@/components/haven/money-snapshot.js";
+const independent=import.meta.env.VITE_HAVEN_INDEPENDENT==="true";
 
 const TYPES = [
   { id: "all", label: "Everything" },
@@ -29,7 +31,9 @@ export const Route = createFileRoute("/_authed/search")({
 function SearchPage() {
   const { q = "", type = "all" } = Route.useSearch();
   const { byId } = useAreas();
-  const [query, setQuery] = useState(q);
+  const navigate=useNavigate();
+  const [query, setQuery] = useState(typeof q==="string"?q:"");
+  useEffect(()=>{if(independent)setQuery(typeof q==="string"?q:"");},[q]);
 
   const { items: tasks } = useCollection("Task", {}, { limit: 300 });
   const { items: events } = useCollection("Event", {}, { sort: "start_at", limit: 200 });
@@ -38,7 +42,7 @@ function SearchPage() {
   const { items: areas } = useCollection("LifeArea", { archived: { $ne: true } }, { limit: 100 });
   const { items: conversations } = useCollection("Conversation", {}, { sort: "-last_message_at", limit: 50 });
 
-  const term = (q || "").trim().toLowerCase();
+  const term = String(independent?query:q||"").trim().toLowerCase();
 
   const results = useMemo(() => {
     if (!term) return [];
@@ -85,9 +89,10 @@ function SearchPage() {
             key: `note-${n.id}`,
             kind: "note",
             title: n.title,
-            meta: (n.body || "").slice(0, 70),
+            meta: independent&&isSnapshot(n)?"Financial Lab · saved snapshot":(n.body || "").slice(0, 70),
             area: byId[n.area_id],
-            to: `/life-areas/${n.area_id || ""}`,
+            to: independent&&isSnapshot(n)?"/financial-lab":`/life-areas/${n.area_id || ""}`,
+            search: independent&&isSnapshot(n)?{snapshot:n.id}:undefined,
           })
         );
     }
@@ -138,6 +143,7 @@ function SearchPage() {
 
   const submit = (value, nextType = type) => {
     setQuery(value);
+    if(independent){navigate({to:"/search",search:{q:value||undefined,type:nextType==="all"?undefined:nextType},replace:true});return;}
     const params = new URLSearchParams();
     if (value) params.set("q", value);
     if (nextType !== "all") params.set("type", nextType);
@@ -164,7 +170,7 @@ function SearchPage() {
           <input
             type="search"
             value={query}
-            onChange={(e) => submit(e.target.value)}
+            onChange={(e) => independent?setQuery(e.target.value):submit(e.target.value)}
             placeholder="Where did I put that…"
             aria-label="Search everything"
             className="h-11 w-full rounded-full border border-border/80 bg-card pl-10 pr-4 text-sm outline-none placeholder:text-muted-foreground focus:border-primary/40"
@@ -203,7 +209,7 @@ function SearchPage() {
       <div className="space-y-2">
         {results.map((result) => (
           <Surface key={result.key} className="p-3.5">
-            <Link to={result.to} className="flex items-start gap-3">
+            <Link to={result.to} {...(result.search?{search:result.search}:{})} className="flex items-start gap-3">
               <TypeIcon kind={result.kind} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium leading-snug">{result.title}</p>

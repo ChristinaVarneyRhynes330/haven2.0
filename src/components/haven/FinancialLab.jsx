@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,13 +102,15 @@ function SnapshotEditor({userId}){
 export function FinancialLab({snapshotId}){
   const {user}=useAuth();
   const history=useCollection("Note",{},{sort:"-created_date",limit:200});
+  const previous=useRef(snapshotId);
+  useEffect(()=>{if(previous.current!==snapshotId){previous.current=snapshotId;history.reload();}},[snapshotId,history.reload]);
   const snapshots=history.items.filter(isSnapshot);
   return <div className="space-y-6">
     <PageHeader eyebrow="Financial Reconstruction · Manual lab" title="Understand what is available." description="Start at zero, with unknown amounts, or wherever you are. Compare essentials with accessible money and choose a practical next step."/>
     <div className="flex flex-wrap gap-3"><Button asChild variant="outline"><Link to="/program/$day" params={{day:"11"}}>Learn: Understand Cash Flow</Link></Button><Button asChild variant="outline"><Link to="/academy">Return to Academy</Link></Button></div>
     {snapshotId?<SavedSnapshot key={snapshotId} id={snapshotId} userId={user?.id}/>:<SnapshotEditor userId={user?.id}/>}
     <Surface className="space-y-3 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display text-xl">Saved snapshots</h2><Button variant="outline" size="sm" onClick={history.reload}>Refresh history</Button></div><p className="text-xs text-muted-foreground">Showing snapshots among the latest 200 notes. Previous snapshots are retained rather than overwritten.</p>
-      {history.error?<ErrorBlock message="Snapshot history could not load." onRetry={history.reload}/>:history.loading?<LoadingBlock rows={2}/>:snapshots.length?snapshots.map(n=><Link className="block rounded-md border p-3 text-sm" key={n.id} to="/financial-lab" search={{snapshot:n.id}}>{n.title}</Link>):<p className="text-sm">No snapshots in the loaded history.</p>}
+      {history.error?<ErrorBlock message="Snapshot history could not load." onRetry={history.reload}/>:history.loading?<LoadingBlock rows={2}/>:snapshots.length?snapshots.map(n=><Link className="block rounded-md border p-3 text-sm" key={n.id} to="/financial-lab" search={{snapshot:n.id}}>{n.title}<span className="ml-2 text-xs text-muted-foreground">{n.created_date?new Date(n.created_date).toLocaleString():""}</span></Link>):<p className="text-sm">No snapshots in the loaded history.</p>}
     </Surface>
   </div>;
 }
