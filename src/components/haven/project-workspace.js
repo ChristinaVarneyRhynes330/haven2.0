@@ -68,7 +68,13 @@ export async function saveVersion(service,id,previousId,input,req,read=direct){
 }
 export function versionTips(versions,id){
  const valid=versions.filter(n=>isProjectVersion(n)&&tagged(n,"haven-project-parent:"+id));
- const used=new Set(valid.map(n=>decodeVersion(n,id).previousId));
+ const parents=new Map();
+ for(const n of valid){if(!n.id||n.id===id||parents.has(n.id))throw Error("Invalid version identity.");parents.set(n.id,decodeVersion(n,id).previousId);}
+ for(const start of parents.keys()){
+  const seen=new Set();let node=start;
+  while(node!==id){if(seen.has(node)||!parents.has(node))throw Error("Incomplete or cyclic version history.");seen.add(node);node=parents.get(node);}
+ }
+ const used=new Set(parents.values());
  return valid.filter(n=>!used.has(n.id));
 }
 export async function saveEntry(service,id,input,req,read=direct){
@@ -84,7 +90,11 @@ export async function saveProjectTask(service,id,input,req,read=direct){
  const description=clean(input.description,2000),tag=projectTaskTag(id),key=request(req);
  const matches=(await records(service,"Task",{source:"manual"},read)).filter(t=>tagged(t,tag)&&tagged(t,key));
  if(matches.length>1)throw Error("Multiple matching actions require review.");
- if(matches.length)return {record:matches[0],reused:true};
+ if(matches.length){
+  const previous=matches[0];
+  if(previous.title!==title||(previous.description||"")!==description||(previous.estimate_min??null)!==minutes)throw Error("Previous request contains a different action.");
+  return {record:previous,reused:true};
+ }
  const task=await service.create("Task",{title,description,status:"open",priority:"could",energy:"low",source:"manual",...(minutes===null?{}:{estimate_min:minutes}),tags:["haven-pathway",tag,key]});
  if(!task?.id)throw Error("Action not confirmed.");return {record:task,reused:false};
 }
