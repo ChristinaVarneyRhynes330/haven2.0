@@ -1,3 +1,4 @@
+import { createInFlightVerifier } from "../lib/read-reliability.js";
 export function assertPilotEnvironment({hostname,confirmed} = {}) {
   if (hostname !== "localhost" && hostname !== "127.0.0.1" && hostname !== "[::1]") {
     throw new Error("Independent pilot is restricted to loopback development");
@@ -9,9 +10,10 @@ export function createLazyBindings(getRuntime, isBrowser, openScope) {
     if (!isBrowser()) throw new Error("Personal operations cannot run during SSR");
     return getRuntime();
   };
+  const resolveConcurrent = createInFlightVerifier(rt => rt.sessionService.resolve());
   const access = async () => {
     const rt = runtime();
-    const state = await rt.sessionService.resolve();
+    const state = await resolveConcurrent(rt);
     if (!state?.user?.id || state.error) throw new Error("Verified session required");
     return { rt, user: state.user };
   };

@@ -1,7 +1,7 @@
 import { createRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { routeTree } from "./routeTree.gen";
-import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
+import { DefaultCatchBoundary, HavenPending } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
 import { createQueryClient } from "@/lib/query-client";
 
@@ -13,6 +13,7 @@ export function getRouter() {
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: DefaultCatchBoundary,
+    ...(import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? { defaultPendingComponent: HavenPending, defaultPendingMs: 180, defaultPendingMinMs: 180 } : {}),
     defaultNotFoundComponent: () => <NotFound />,
     scrollRestoration: true,
   });

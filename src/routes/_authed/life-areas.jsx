@@ -4,7 +4,7 @@ import { ArrowRight, GripVertical, Layers, Plus } from "lucide-react";
 import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { EmptyState, LoadingBlock } from "@/components/shared/States";
+import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/shared/States";
 import { Surface } from "@/components/shared/Surface";
 import { AreaIcon } from "@/components/shared/AreaIcon";
 import { LifeAreaSheet } from "@/components/life-areas/LifeAreaSheet";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authed/life-areas")({
 });
 
 function LifeAreasPage() {
-  const { items: areas, loading, reload } = useCollection(
+  const { items: areas, loading, error, reload } = useCollection(
     "LifeArea",
     { archived: { $ne: true } },
     { sort: "order", limit: 100 }
@@ -61,9 +61,10 @@ function LifeAreasPage() {
         }
       />
 
+      {error ? <ErrorBlock message="Your life areas could not be loaded." onRetry={reload} /> : null}
       {loading ? <LoadingBlock rows={4} /> : null}
 
-      {!loading && !areas.length ? (
+      {!loading && !error && !areas.length ? (
         <EmptyState
           icon={Layers}
           title="No areas yet"

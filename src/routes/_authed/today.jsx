@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { CalendarDays, CheckCircle2, ListChecks, Moon, Plus, Sparkles } from "lucide-react";
 import { entityService } from "@/services/entity-service";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { SectionHeader, Surface } from "@/components/shared/Surface";
-import { EmptyState, LoadingBlock } from "@/components/shared/States";
+import { EmptyState, ErrorBlock, LoadingBlock } from "@/components/shared/States";
 import { TaskRow } from "@/components/tasks/TaskRow";
 import { TaskSheet } from "@/components/tasks/TaskSheet";
 import { AreaChip } from "@/components/shared/AreaChip";
@@ -32,19 +32,25 @@ function TodayPage() {
   const { view = "timeline" } = Route.useSearch();
   const navigate = useNavigate();
   const { areas, byId } = useAreas();
-  const { items: tasks, loading, reload } = useCollection(
+  const { items: tasks, loading: tasksLoading, error: tasksError, reload } = useCollection(
     "Task",
     { status: "open" },
     { sort: "due_date", limit: 300 }
   );
-  const { items: events } = useCollection("Event", {}, { sort: "start_at", limit: 200 });
-  const { items: checkins, reload: reloadCheckins } = useCollection(
+  const { items: events, loading: eventsLoading, error: eventsError, reload: reloadEvents } = useCollection("Event", {}, { sort: "start_at", limit: 200 });
+  const { items: checkins, loading: checkinsLoading, error: checkinsError, reload: reloadCheckins } = useCollection(
     "Checkin",
     { day_key: dayKey(), kind: "quick" },
     { limit: 2 }
   );
 
-  const [energy, setEnergy] = useState(checkins[0]?.energy || null);
+  const [energy, setEnergy] = useState(null);
+  const [energySaving,setEnergySaving]=useState(false);
+  const [energyError,setEnergyError]=useState("");
+  const energyLock=useRef(false);
+  useEffect(()=>{const value=Number(checkins[0]?.energy);setEnergy(Number.isInteger(value)&&value>=1&&value<=5?ENERGY_LEVELS[value-1].id:null);},[checkins]);
+  const loading=tasksLoading||eventsLoading;
+  const loadError=tasksError||eventsError;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
@@ -99,14 +105,18 @@ function TodayPage() {
   };
 
   const setEnergyAndSave = async (level) => {
-    setEnergy(level);
-    const existing = checkins[0];
-    if (existing?.id) {
-      await entityService.update("Checkin", existing.id, { energy: level });
-    } else {
-      await entityService.create("Checkin", { day_key: today, kind: "quick", energy: level });
-    }
-    reloadCheckins();
+    if(energyLock.current||checkinsLoading||checkinsError)return;
+    const rating=ENERGY_LEVELS.findIndex(e=>e.id===level)+1;
+    if(!rating)return;
+    energyLock.current=true;setEnergySaving(true);setEnergyError("");
+    try{
+      const existing=checkins[0];
+      if(existing?.id)await entityService.update("Checkin",existing.id,{energy:rating});
+      else await entityService.create("Checkin",{day_key:today,kind:"quick",energy:rating});
+      setEnergy(level);
+      await reloadCheckins();
+    }catch{setEnergyError("Your energy check-in was not confirmed saved. Reload your check-in before trying again.");}
+    finally{energyLock.current=false;setEnergySaving(false);}
   };
 
   return (
@@ -145,6 +155,7 @@ function TodayPage() {
               key={level.id}
               type="button"
               aria-pressed={energy === level.id}
+              disabled={checkinsLoading||!!checkinsError||energySaving}
               onClick={() => setEnergyAndSave(level.id)}
               className={cn(
                 "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
@@ -182,7 +193,9 @@ function TodayPage() {
         ))}
       </div>
 
-      {loading ? (
+      {checkinsError && <ErrorBlock message="Your existing check-in could not be loaded." onRetry={reloadCheckins}/>}
+      {energyError && <ErrorBlock message={energyError} onRetry={reloadCheckins}/>}
+      {loadError ? <ErrorBlock message="Today’s records could not be loaded." onRetry={()=>{reload();reloadEvents();}}/> : loading ? (
         <LoadingBlock rows={4} />
       ) : view === "energy" ? (
         <EnergyView tasks={todaysTasks} energy={energy || "moderate"} areaById={byId} onToggle={toggle} onOpen={openTask} onTomorrow={tomorrow} onDelete={remove} />

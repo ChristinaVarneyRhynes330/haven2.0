@@ -1,114 +1,72 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { entityService } from "@/services/entity-service";
+import { createReadGeneration, withReadDeadline } from "./read-reliability.js";
 
-/**
- * Small data layer so pages never call the SDK inline.
- * Always reads a page of records and returns a plain array.
- */
+const independent=import.meta.env.VITE_HAVEN_INDEPENDENT==="true";
+const read=work=>independent?withReadDeadline(work):Promise.resolve().then(work);
+const asArray=result=>Array.isArray(result)?result:result?.items||[];
+
+/** Page of records, with explicit read failure and last-request-wins semantics. */
 export function useCollection(entityName, query = {}, options = {}) {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const key = JSON.stringify({ query, options });
-  const alive = useRef(true);
+  const [items,setItems]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState(null);
+  const key=JSON.stringify({query,options});
+  const generation=useRef(null);
+  if(!generation.current)generation.current=createReadGeneration();
+  const reload=useCallback(async()=>{
+    const g=generation.current,id=g.begin();
+    setLoading(true);setError(null);
+    try{
+      const args=JSON.parse(key);
+      const result=await read(()=>entityService.filter(entityName,args.query,args.options));
+      if(g.current(id))setItems(asArray(result));
+    }catch(err){if(g.current(id))setError(err);}
+    finally{if(g.current(id))setLoading(false);}
+  },[entityName,key]);
+  useEffect(()=>{
+    setItems([]);reload();
+    return ()=>generation.current.invalidate();
+  },[reload]);
+  return {items,setItems,loading,error,reload};
+}
 
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
-
-  const reload = useCallback(async () => {
-    try {
-      const result = await entityService.filter(entityName, query, options);
-      if (!alive.current) return;
-      setItems(Array.isArray(result) ? result : result?.items || []);
-      setError(null);
-    } catch (err) {
-      if (!alive.current) return;
-      setError(err);
-    } finally {
-      if (alive.current) setLoading(false);
+export function useProfile(){
+  const {items,setItems,loading,error,reload}=useCollection("Profile",{},{limit:1});
+  const profile=items[0]||null;
+  const save=useCallback(async patch=>{
+    if(loading||error)throw new Error("Your existing profile has not been loaded. Try again after the read completes.");
+    if(profile?.id){
+      const updated=await entityService.update("Profile",profile.id,patch);
+      const next={...profile,...patch,...(updated||{})};
+      setItems([next]);return next;
     }
-  }, [entityName, key]);
+    const created=await entityService.create("Profile",patch);
+    setItems([created]);return created;
+  },[profile,loading,error,setItems]);
+  return {profile,loading,error,save,reload};
+}
 
-  useEffect(() => {
+export function useRecord(entityName,id){
+  const [record,setRecord]=useState(null);
+  const [loading,setLoading]=useState(!!id);
+  const [error,setError]=useState(null);
+  const generation=useRef(null);
+  if(!generation.current)generation.current=createReadGeneration();
+  const reload=useCallback(async()=>{
+    const g=generation.current,request=g.begin();
+    setError(null);
+    if(!id){setRecord(null);setLoading(false);return;}
     setLoading(true);
-    reload();
-  }, [reload]);
-
-  return { items, setItems, loading, error, reload };
-}
-
-export function useProfile() {
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const load = useCallback(async () => {
-    try {
-      const result = await entityService.filter("Profile", {}, { limit: 1 });
-      const list = Array.isArray(result) ? result : result?.items || [];
-      setProfile(list[0] || null);
-      setError(null);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const save = useCallback(
-    async (patch) => {
-      if (profile?.id) {
-        const updated = await entityService.update("Profile", profile.id, patch);
-        const next = { ...profile, ...patch, ...(updated || {}) };
-        setProfile(next);
-        return next;
-      }
-      const created = await entityService.create("Profile", patch);
-      setProfile(created);
-      return created;
-    },
-    [profile]
-  );
-
-  return { profile, loading, error, save, reload: load };
-}
-
-/** Single record by id. Returns null when it doesn't exist (or isn't yours). */
-export function useRecord(entityName, id) {
-  const [record, setRecord] = useState(null);
-  const [loading, setLoading] = useState(!!id);
-  const [error, setError] = useState(null);
-
-  const reload = useCallback(async () => {
-    if (!id) {
-      setRecord(null);
-      setLoading(false);
-      return;
-    }
-    try {
-      const result = await entityService.get(entityName, id);
-      setRecord(result);
-      setError(null);
-    } catch (err) {
-      setError(err);
-      setRecord(null);
-    } finally {
-      setLoading(false);
-    }
-  }, [entityName, id]);
-
-  useEffect(() => {
-    setLoading(!!id);
-    reload();
-  }, [reload, id]);
-
-  return { record, setRecord, loading, error, reload };
+    try{
+      const result=await read(()=>entityService.get(entityName,id));
+      if(g.current(request))setRecord(result);
+    }catch(err){if(g.current(request)){setRecord(null);setError(err);}}
+    finally{if(g.current(request))setLoading(false);}
+  },[entityName,id]);
+  useEffect(()=>{
+    setRecord(null);reload();
+    return ()=>generation.current.invalidate();
+  },[reload]);
+  return {record,setRecord,loading,error,reload};
 }

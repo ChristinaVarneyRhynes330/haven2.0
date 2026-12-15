@@ -2,6 +2,7 @@ import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useMemo } from "react";
 import { sessionService } from "@/services/session-service";
 import { currentUrl } from "@/lib/authReturnTo";
+import { withReadDeadline } from "./read-reliability.js";
 
 /**
  * The visitor, resolved once per page load and cached in the router's QueryClient:
@@ -13,7 +14,7 @@ import { currentUrl } from "@/lib/authReturnTo";
  */
 export const authQuery = queryOptions({
   queryKey: ["auth", "me"],
-  queryFn: () => sessionService.resolve(),
+  queryFn: () => import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? withReadDeadline(() => sessionService.resolve()) : sessionService.resolve(),
   staleTime: Infinity,
   retry: false,
 });

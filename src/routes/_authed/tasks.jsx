@@ -44,17 +44,20 @@ function TasksPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  const { items: openTasks, loading, error, reload } = useCollection(
+  const { items: openTasks, loading: openLoading, error: openError, reload } = useCollection(
     "Task",
     { status: "open" },
     { sort: "due_date", limit: 300 }
   );
-  const { items: doneTasks, reload: reloadDone } = useCollection(
+  const { items: doneTasks, loading: doneLoading, error: doneError, reload: reloadDone } = useCollection(
     "Task",
     { status: "done" },
     { sort: "-completed_at", limit: 100 }
   );
 
+  const loading = view === "completed" ? doneLoading : openLoading;
+  const error = view === "completed" ? doneError : openError;
+  const retry = view === "completed" ? reloadDone : reload;
   const today = dayKey();
   const source = view === "completed" ? doneTasks : openTasks;
 
@@ -213,10 +216,10 @@ function TasksPage() {
         ))}
       </div>
 
-      {error ? <ErrorBlock message={error.message} onRetry={reload} /> : null}
+      {error ? <ErrorBlock message="Your actions could not be loaded." onRetry={retry} /> : null}
       {loading ? <LoadingBlock rows={4} /> : null}
 
-      {!loading && !filtered.length ? (
+      {!loading && !error && !filtered.length ? (
         <EmptyState
           icon={ListChecks}
           title={view === "completed" ? "Nothing completed yet" : "Nothing here"}
