@@ -14,6 +14,7 @@ import { isExperiment,isObservation } from "@/components/haven/income-experiment
 import { isSystem,isPractice } from "@/components/haven/personal-system.js";
 import { isDecision,isDecisionReview } from "@/components/haven/decision-studio.js";
 import { isDirection,isDirectionReflection } from "@/components/haven/future-direction.js";
+import {isProject,isProjectVersion,isProjectEntry} from "@/components/haven/project-workspace.js";
 const independent=import.meta.env.VITE_HAVEN_INDEPENDENT==="true";
 
 const TYPES = [
@@ -86,17 +87,17 @@ function SearchPage() {
     }
     if (include("note")) {
       notes
-        .filter((n) => (!independent||(!isObservation(n)&&!isPractice(n)&&!isDecisionReview(n)&&!isDirectionReflection(n)))&&(has(n.title) || has(n.body)))
+        .filter((n) => (!independent||(!isObservation(n)&&!isPractice(n)&&!isDecisionReview(n)&&!isDirectionReflection(n)&&!isProjectVersion(n)&&!isProjectEntry(n)))&&(has(n.title) || has(n.body)))
         .slice(0, 20)
         .forEach((n) =>
           list.push({
             key: `note-${n.id}`,
             kind: "note",
             title: n.title,
-            meta: independent&&isDirection(n)?"Future Self · saved direction":independent&&isDecision(n)?"Decision Studio · saved version":independent&&isSystem(n)?"Personal systems · saved version":independent&&isExperiment(n)?"Identity & Income · saved experiment":independent&&isSnapshot(n)?"Financial Lab · saved snapshot":(n.body || "").slice(0, 70),
+            meta: independent&&isProject(n)?"Execution · project workspace":independent&&isDirection(n)?"Future Self · saved direction":independent&&isDecision(n)?"Decision Studio · saved version":independent&&isSystem(n)?"Personal systems · saved version":independent&&isExperiment(n)?"Identity & Income · saved experiment":independent&&isSnapshot(n)?"Financial Lab · saved snapshot":(n.body || "").slice(0, 70),
             area: byId[n.area_id],
-            to: independent&&isDirection(n)?"/future-self":independent&&isDecision(n)?"/decisions":independent&&isSystem(n)?"/systems":independent&&isExperiment(n)?"/income-lab":independent&&isSnapshot(n)?"/financial-lab":`/life-areas/${n.area_id || ""}`,
-            search: independent&&isDirection(n)?{direction:n.id}:independent&&isDecision(n)?{decision:n.id}:independent&&isSystem(n)?{system:n.id}:independent&&isExperiment(n)?{experiment:n.id}:independent&&isSnapshot(n)?{snapshot:n.id}:undefined,
+            to: independent&&isProject(n)?"/projects":independent&&isDirection(n)?"/future-self":independent&&isDecision(n)?"/decisions":independent&&isSystem(n)?"/systems":independent&&isExperiment(n)?"/income-lab":independent&&isSnapshot(n)?"/financial-lab":`/life-areas/${n.area_id || ""}`,
+            search: independent&&isProject(n)?{project:n.id}:independent&&isDirection(n)?{direction:n.id}:independent&&isDecision(n)?{decision:n.id}:independent&&isSystem(n)?{system:n.id}:independent&&isExperiment(n)?{experiment:n.id}:independent&&isSnapshot(n)?{snapshot:n.id}:undefined,
           })
         );
     }
