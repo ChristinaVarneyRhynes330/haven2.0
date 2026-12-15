@@ -30,5 +30,13 @@ export function createLazyBindings(getRuntime, isBrowser, openScope) {
     logout: (...args) => runtime().sessionService.logout(...args),
     redirectToLogin: (...args) => runtime().sessionService.redirectToLogin(...args),
   });
-  return { entityService, sessionService, access };
+  async function withUserScope(expectedUserId, work) {
+    if (typeof expectedUserId !== "string" || !expectedUserId || typeof work !== "function" || !openScope) throw new Error("Verified account scope required");
+    const {rt,user}=await access();
+    if(user.id!==expectedUserId)throw new Error("Account changed before setup");
+    const scoped=await openScope(rt, expectedUserId);
+    // Only the pinned service is exposed, never the token or mutable browser client.
+    return work(scoped.entityService);
+  }
+  return { entityService, sessionService, access, withUserScope };
 }

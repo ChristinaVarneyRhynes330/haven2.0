@@ -33,3 +33,12 @@ test("pilot passes operations through the pinned scope, not the mutable provider
  assert.deepEqual(await b.entityService.create("Task",{title:"test"}),{id:"new"});
  assert.deepEqual(calls,["Task",{title:"test"}]);
 });
+
+test("multi-operation setup runs on one verified, token-pinned account",async()=>{
+ const provider={create:()=>assert.fail("Mutable provider used")};const pinned={create:()=>({id:"saved"})};let scopes=0;
+ const rt={sessionService:{resolve:async()=>({user:{id:"owner"},error:null})},entityService:provider};
+ const b=createLazyBindings(()=>rt,()=>true,async(actual,id)=>{scopes++;assert.equal(actual,rt);assert.equal(id,"owner");return {entityService:pinned};});
+ await assert.rejects(b.withUserScope("another",()=>assert.fail("Account mismatch")),/Account changed/);
+ assert.deepEqual(await b.withUserScope("owner",async service=>{assert.equal(service,pinned);return service.create("Task",{});}),{id:"saved"});
+ assert.equal(scopes,1);
+});

@@ -46,6 +46,7 @@ const scopeFor = (rt, expectedUserId) => openUserScope({
 const lazy = createLazyBindings(getPilotRuntime, () => typeof window !== "undefined", scopeFor);
 export const entityService = lazy.entityService;
 export const sessionService = lazy.sessionService;
+export const withUserScope = lazy.withUserScope;
 export async function exportCurrentUserRecords(owner) {
   const {rt,user} = await lazy.access();
   if (user.id !== owner) throw new Error("Account changed before export");

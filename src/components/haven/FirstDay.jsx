@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowLeft, Check, Feather, Layers, ListChecks, Moon, Sunrise } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, Feather, Layers, ListChecks } from "lucide-react";
 import { useProfile } from "@/lib/data";
-import { entityService } from "@/services/entity-service";
+import { withUserScope } from "@/services/entity-service";
+import { useAuth } from "@/lib/AuthContext";
 import { withReadDeadline } from "@/lib/read-reliability.js";
 import { CAPACITIES, PATHWAYS, getPathway, buildPathwayTask } from "./pathways.js";
 import { FIRST_DAY_AREAS, RITUALS, buildFirstDay, saveFirstDay } from "./first-day.js";
@@ -32,6 +33,7 @@ function Preview({plan,receipt,includeAction,setIncludeAction,locked}){
 }
 export function FirstDay(){
   const {profile,loading,error,reload}=useProfile();
+  const {user}=useAuth();
   const [step,setStep]=useState(0);
   const [name,setName]=useState("");
   const [direction,setDirection]=useState("");
@@ -50,10 +52,10 @@ export function FirstDay(){
   const plan=buildFirstDay({name,areaNames:areas,ritualId,task:path?buildPathwayTask(path):null});
   const toggleArea=area=>setAreas(current=>current.includes(area)?current.filter(a=>a!==area):[...current,area]);
   async function confirm(){
-    if(lock.current||loading||error||profile?.onboarding_complete===true||receipt)return;
+    if(lock.current||loading||error||!user?.id||profile?.onboarding_complete===true||receipt)return;
     lock.current=true;setSaving(true);setAttempted(true);setSaveError("");
     const confirmed={...plan,task:includeAction?plan.task:null};
-    const work=()=>saveFirstDay(entityService,confirmed,fn=>withReadDeadline(fn));
+    const work=()=>withUserScope(user.id,service=>saveFirstDay(service,confirmed,fn=>withReadDeadline(fn)));
     try{
       const result=typeof navigator!=="undefined"&&navigator.locks?.request
         ?await navigator.locks.request("haven-first-day-setup",{ifAvailable:true},async held=>{if(!held)throw new Error("Setup already running");return work();})
@@ -70,7 +72,7 @@ export function FirstDay(){
       {receipt&&!receipt.alreadyComplete?<><p>Here is what you chose. No deadline, score, or automatic reminder.</p><Preview plan={plan} receipt={receipt}/></>:<p>Nothing new was created. Explore your existing areas and actions or change preferences in Settings.</p>}
       <div className="haven-first-actions"><Link className="haven-button" to="/">Enter Headquarters <ArrowRight size={17}/></Link><Link className="haven-button haven-secondary" to="/today">See Today</Link></div>
     </div>:<div className="haven-first-panel">
-      <p className="haven-kicker">{step<5?"A beginning, not an assessment · "+(step+1)+" / 5":"Preview · nothing saved yet"}</p>
+      <p className="haven-kicker">{step<5?"A beginning, not an assessment · "+(step+1)+" / 5":attempted?"Resume · verify existing records":"Preview · nothing saved yet"}</p>
       <div className="haven-first-progress" aria-hidden="true">{questions.map((_,i)=><span key={i} data-active={i<=step}/>)}</div>
       {step<5?<div key={step} className="haven-first-question"><h1 tabIndex={-1} ref={heading}>{questions[step].title}</h1><p>{questions[step].detail}</p>
         {step===0&&<label className="haven-first-name"><span>Preferred name (optional)</span><input type="text" value={name} maxLength={80} autoComplete="given-name" onChange={e=>setName(e.target.value)} placeholder="Your name"/></label>}
@@ -82,7 +84,7 @@ export function FirstDay(){
       {saveError&&<p className="haven-first-error" role="alert">{saveError}</p>}
       <div className="haven-first-actions">
         {step>0&&!attempted&&<button type="button" className="haven-button haven-secondary" onClick={()=>setStep(s=>s-1)}><ArrowLeft size={17}/> Back</button>}
-        {step<5?<button type="button" className="haven-button" onClick={()=>setStep(s=>s+1)}>{step===4?"Preview my first day":"Continue"}<ArrowRight size={17}/></button>:<button type="button" className="haven-button" onClick={confirm} disabled={saving}>{saving?"Saving your confirmed choices…":attempted?"Retry confirmed choices":"Create my first day"}{!saving&&<Check size={17}/>}</button>}
+        {step<5?<button type="button" className="haven-button" onClick={()=>setStep(s=>s+1)}>{step===4?"Preview my first day":"Continue"}<ArrowRight size={17}/></button>:<button type="button" className="haven-button" onClick={confirm} disabled={saving||!user?.id}>{saving?"Saving your confirmed choices…":attempted?"Retry confirmed choices":"Create my first day"}{!saving&&<Check size={17}/>}</button>}
       </div>
       <p className="haven-first-foot">{saving?"Please keep this page open while your choices are being saved.":"Every question is optional. You can leave without completing setup. No AI processing is used."}</p>
     </div>}
