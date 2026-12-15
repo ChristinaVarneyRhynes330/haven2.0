@@ -4,7 +4,7 @@ const MARK="haven-manual-review-v1";
 const direct=work=>work();
 export function normalizeCapture(text){
   if(typeof text!=="string"||!text.trim()||text.length>MAX_CAPTURE)throw Error("Enter 1–12000 characters.");
-  return text.trim();
+  return text;
 }
 export function splitCapture(text){
   const raw=normalizeCapture(text);
@@ -48,7 +48,8 @@ export async function generateCandidates(service,dumpId,read=direct){
   return saved;
 }
 async function requireProposal(service,dumpId,id,read){
-  await requireDump(service,dumpId,read);
+  const dump=await requireDump(service,dumpId,read);
+  if(dump.status==="reviewed")throw Error("This capture is already reviewed.");
   const p=await read(()=>service.get("Proposal",id));
   if(!p?.id||p.dump_id!==dumpId||p.source!=="brain_dump")throw Error("Candidate unavailable.");
   return p;
@@ -69,12 +70,13 @@ async function markApproved(service,p,linked){
   return linked;
 }
 export async function decideCandidate(service,dumpId,id,decision,fields,read=direct){
+  if(!["approve","edit","ignore"].includes(decision))throw Error("Unknown decision.");
   const p=await requireProposal(service,dumpId,id,read);
   if(p.status!=="pending")return {alreadyDecided:true,status:p.status};
   // Older AI proposals may have created an untagged record before an interrupted approval.
   // Never silently reapprove these; the independent workflow only approves marked candidates.
-  if(p.reason!==MARK)throw Error("Legacy candidate: keep the original capture and review existing records manually.");
-  const existing=await findRecord(service,p,read);
+  if(p.reason!==MARK&&decision!=="ignore")throw Error("Legacy candidate: keep the original capture and review existing records manually.");
+  const existing=p.reason===MARK?await findRecord(service,p,read):null;
   if(existing)return markApproved(service,p,existing);
   if(decision==="ignore"){
     const saved=await service.update("Proposal",p.id,{status:"ignored"});
@@ -89,7 +91,6 @@ export async function decideCandidate(service,dumpId,id,decision,fields,read=dir
   const updated=await service.update("Proposal",p.id,edit);
   if(!updated?.id)throw Error("Edit not confirmed.");
   if(decision==="edit")return {edited:true};
-  if(decision!=="approve")throw Error("Unknown decision.");
   const base={title:edit.title,area_id:edit.area_id||"",tags:["haven-proposal:"+p.id]};
   const type=edit.kind==="task"?"Task":"Note";
   const record=await service.create(type,type==="Task"

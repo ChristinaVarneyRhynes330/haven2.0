@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {splitCapture,generateCandidates,decideCandidate,finishReview} from "../src/components/haven/manual-capture.js";
+import {normalizeCapture,splitCapture,generateCandidates,decideCandidate,finishReview} from "../src/components/haven/manual-capture.js";
 function fixture(){
  const db={BrainDump:[{id:"d",raw_text:"Pay bill\nFeeling tired",status:"new"}],Proposal:[],Task:[],Note:[],LifeArea:[]};
  let seq=0,fail=false;
@@ -12,3 +12,7 @@ test("generation is resumable and creates no actions or notes",async()=>{const f
 test("approved task recovers from interrupted marking without duplicates",async()=>{const f=fixture();const [p]=await generateCandidates(f.service,"d");f.interrupt();const fields={kind:"task",title:"Pay bill",detail:"Original words"};await assert.rejects(decideCandidate(f.service,"d",p.id,"approve",fields),/interrupted/);await decideCandidate(f.service,"d",p.id,"approve",fields);assert.equal(f.db.Task.length,1);assert.equal(p.status,"approved");assert.equal(f.db.Task[0].due_date,undefined);});
 test("draft edit creates nothing; note approval and ignore close review",async()=>{const f=fixture();const [p,q]=await generateCandidates(f.service,"d");await assert.rejects(finishReview(f.service,"d"),/pending/);await decideCandidate(f.service,"d",p.id,"edit",{kind:"note",title:"Revised",detail:"Context"});assert.equal(f.db.Note.length,0);await decideCandidate(f.service,"d",p.id,"approve",{kind:"note",title:"Revised",detail:"Context"});await decideCandidate(f.service,"d",q.id,"ignore",{});await finishReview(f.service,"d");assert.equal(f.db.Note[0].title,"Revised");assert.equal(q.status,"ignored");assert.equal(f.db.BrainDump[0].status,"reviewed");assert.equal(f.db.BrainDump[0].raw_text,"Pay bill\nFeeling tired");});
 test("wrong capture or legacy candidate refuses to create records",async()=>{const f=fixture();const [p]=await generateCandidates(f.service,"d");await assert.rejects(decideCandidate(f.service,"other",p.id,"approve",{}),/unavailable/);p.reason="old AI";await assert.rejects(decideCandidate(f.service,"d",p.id,"approve",{}),/Legacy/);assert.equal(f.db.Task.length+f.db.Note.length,0);});
+
+test("capture preserves whitespace and rejects empty text",()=>{assert.equal(normalizeCapture("  hello\n "),"  hello\n ");assert.throws(()=>normalizeCapture("  "),/Enter/);});
+test("legacy dismiss does not create or delete records; closed review is immutable",async()=>{const f=fixture();const [p,q]=await generateCandidates(f.service,"d");p.reason="old AI";await decideCandidate(f.service,"d",p.id,"ignore",{});await decideCandidate(f.service,"d",q.id,"ignore",{});await finishReview(f.service,"d");await assert.rejects(decideCandidate(f.service,"d",p.id,"approve",{}),/already reviewed/);assert.equal(f.db.Task.length+f.db.Note.length,0);});
+test("invalid decision cannot mutate pending proposal",async()=>{const f=fixture();const [p]=await generateCandidates(f.service,"d");const old=p.title;await assert.rejects(decideCandidate(f.service,"d",p.id,"unknown",{kind:"note",title:"Changed"}),/Unknown decision/);assert.equal(p.title,old);});
