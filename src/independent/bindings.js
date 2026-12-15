@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createIndependentBrowserRuntime, createIndependentRequestRuntime } from "../services/independent-runtime.js";
 import { openUserScope } from "./user-scope.js";
-import { createInFlightVerifier } from "../lib/read-reliability.js";
+import { createInFlightVerifier, withReadDeadline } from "../lib/read-reliability.js";
 import { createIndependentExportReader, exportPersonalRecords } from "../services/personal-export.js";
 import { assertPilotEnvironment, createLazyBindings } from "./pilot-guard.js";
 import { sanitizeReturnTo } from "../lib/authReturnTo.js";
@@ -37,10 +37,10 @@ export function getPilotRuntime() {
   });
   return runtime;
 }
-const verifyToken = createInFlightVerifier(token => createIndependentRequestRuntime(createClient, config(), "Bearer " + token));
+const verifyToken = createInFlightVerifier(token => withReadDeadline(() => createIndependentRequestRuntime(createClient, config(), "Bearer " + token), 10000));
 const scopeFor = (rt, expectedUserId) => openUserScope({
   expectedUserId,
-  getToken: () => rt.getAccessToken(),
+  getToken: () => withReadDeadline(() => rt.getAccessToken(), 10000),
   verifyToken,
 });
 const lazy = createLazyBindings(getPilotRuntime, () => typeof window !== "undefined", scopeFor);

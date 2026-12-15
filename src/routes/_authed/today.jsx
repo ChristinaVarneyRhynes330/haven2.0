@@ -194,7 +194,7 @@ function TodayPage() {
       </div>
 
       {checkinsError && <ErrorBlock message="Your existing check-in could not be loaded." onRetry={reloadCheckins}/>}
-      {energyError && <ErrorBlock message={energyError} onRetry={reloadCheckins}/>}
+      {energyError && <ErrorBlock message={energyError} onRetry={()=>{setEnergyError("");reloadCheckins();}}/>}
       {loadError ? <ErrorBlock message="Today’s records could not be loaded." onRetry={()=>{reload();reloadEvents();}}/> : loading ? (
         <LoadingBlock rows={4} />
       ) : view === "energy" ? (
