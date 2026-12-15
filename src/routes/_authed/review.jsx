@@ -13,7 +13,7 @@ function Frame({title,children,description}){return <section className="haven-re
 function ItemList({items,empty}){return items.length?<ul className="haven-review-list">{items.slice(0,5).map(t=><li key={t.id}>{t.title}</li>)}</ul>:<p>{empty}</p>;}
 function WeeklyReview(){
   const done=useCollection("Task",{status:"done"},{sort:"-updated_date",limit:200});
-  const open=useCollection("Task",{status:"open"},{sort:"-created_date",limit:200});
+  const open=useCollection("Task",{status:"open"},{sort:"created_date",limit:200});
   const checkins=useCollection("Checkin",{},{sort:"-created_date",limit:100});
   const lessons=useCollection("LessonProgress",{status:"done"},{sort:"-updated_date",limit:100});
   const sources=[done,open,checkins,lessons];
