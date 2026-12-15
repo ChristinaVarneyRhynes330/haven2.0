@@ -1,0 +1,11 @@
+# Identity and Income Lab — functional slice 01
+
+Independent pilot only, USD. Uses existing private Note and Task entities; no new dependencies, database changes, AI, external services, or design work. Existing records and protected branches preserved.
+
+Optional inventory (skills, interests, resources, constraints), audience, hypothesis, evidence signal, future cost/requirements assumptions and one test. A blank inventory is valid. A separately confirmed action requires a specific test, a known zero estimated test cost, and explicit confirmation of no new spending. No due date, purchase, contact, offer, payment, or earnings prediction is generated. The user is responsible for evaluating legal and practical requirements; no regulatory eligibility is inferred.
+
+Versioned plan records are retained rather than overwritten. One linked action per plan, with sequential retry reconciliation. Separate versioned observations include status, evidence, reflection, actual received/spent amounts and net cash only when both amounts are known. Net cash is not profit; entries are not cumulative or validated revenue. Revision is a new plan, not an in-place edit. No automatic task status changes.
+
+Existing owner-scoped service and token-pinned sequence; same-origin Web Locks when available. Sequential retries reconcile request tags; ambiguous writes after a page reload and cross-device concurrency are not transactionally protected. Notes are included in personal export. Existing schema is transitional, not a permanent experiment-specific database. History is bounded to latest 200 notes, observations to latest 100 per plan. Search links plans directly, observations are available within the plan rather than displayed as raw JSON in search.
+
+Connected from Headquarters, Academy days 15/17/20, Execution and navigation. Eight pure model/service checks executed with equivalent function bodies in the tool runtime; Node test fixtures added. Full browser, build, actual database roundtrip and accumulated integration testing remain outstanding.

@@ -118,6 +118,7 @@ export function ProgramDayPage({ day }) {
       ))}
 
       {import.meta.env.VITE_HAVEN_INDEPENDENT==="true"&&day.n===11&&<Surface className="space-y-3 p-4"><h2 className="font-display text-xl">Apply this concept in your own life</h2><p className="text-sm text-muted-foreground">Build a manual snapshot of accessible money and essential expenses. Starting at zero or leaving an unknown amount blank is valid. You do not need to mark the lesson complete.</p><Button asChild variant="outline"><Link to="/financial-lab">Open Financial Reconstruction Lab <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true"/></Link></Button></Surface>}
+      {import.meta.env.VITE_HAVEN_INDEPENDENT==="true"&&[15,17,20].includes(day.n)&&<Surface className="space-y-3 p-4"><h2 className="font-display text-xl">Apply what you are learning</h2><p className="text-sm text-muted-foreground">Explore skills, resources, and a zero-cost test in the Identity &amp; Income Lab. Lesson completion is not required.</p><Button asChild variant="outline"><Link to="/income-lab">Open Identity &amp; Income Lab <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true"/></Link></Button></Surface>}
       <section aria-label="Today's activity" className="space-y-3">
         <Surface className="p-5">
           <p className="eyebrow">Today's activity</p>
