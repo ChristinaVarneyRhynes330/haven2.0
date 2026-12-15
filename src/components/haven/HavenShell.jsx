@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTheme } from "next-themes";
 import { Compass, BookOpen, Layers, Sparkles, Sun, Moon, Settings, Search, Menu, SlidersHorizontal, NotebookPen, CalendarDays, ListChecks, ChartNoAxesCombined, CircleHelp } from "lucide-react";
@@ -29,7 +29,8 @@ export function HavenShell({children}){
     try{window.localStorage.setItem(KEY,JSON.stringify(view));}catch{/* current session remains usable */}
   },[view,ready]);
   useEffect(()=>{setMobile(false);setOpen(false);},[pathname]);
-  useEffect(()=>{if(pathname!=="/settings")reload();},[pathname,reload]);
+  const previousPath=useRef(pathname);
+  useEffect(()=>{if(previousPath.current==="/settings"&&pathname!=="/settings")reload();previousPath.current=pathname;},[pathname,reload]);
   const reduced=view.motion==="reduced"||Boolean(profile?.reduced_motion);
   useEffect(()=>{
     const root=document.documentElement;

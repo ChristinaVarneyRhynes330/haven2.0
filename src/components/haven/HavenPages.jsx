@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { HavenAtlas } from "./HavenAtlas";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, Brain, Compass, Fingerprint, Layers, Sprout, Wallet, LockKeyhole, Check, CircleHelp, Feather, Landmark, CalendarDays, ListChecks, NotebookPen, Search, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Brain, Compass, Fingerprint, Layers, Sprout, Wallet, LockKeyhole, Check, Feather, CalendarDays, ListChecks, NotebookPen, Search, Sparkles } from "lucide-react";
 import { useProfile, useCollection } from "@/lib/data";
 import { entityService } from "@/services/entity-service";
 import { PROGRAM, PROGRAM_DAYS } from "@/lib/program";
@@ -10,13 +10,6 @@ import { CAPACITIES, PATHWAYS, DEPARTMENTS, getPathway, buildPathwayTask } from 
 
 const icons={compass:Compass,sprout:Sprout,wallet:Wallet,brain:Brain,fingerprint:Fingerprint,book:BookOpen,layers:Layers,vault:LockKeyhole};
 
-function Portal({eyebrow,title,children,to,action,icon:Icon=Compass,tone="green"}) {
-  return <Link to={to === "/#haven-start" ? "/" : to} hash={to === "/#haven-start" ? "haven-start" : undefined} className={"haven-portal haven-portal-"+tone}>
-    <div className="haven-portal-icon"><Icon size={23} strokeWidth={1.5} aria-hidden="true"/></div>
-    <span className="haven-kicker">{eyebrow}</span><h2>{title}</h2><p>{children}</p>
-    <span className="haven-link">{action}<ArrowRight size={16} aria-hidden="true"/></span>
-  </Link>;
-}
 function Heading({label,title,description}){
   return <header className="haven-page-heading"><p className="haven-kicker">{label}</p><h1>{title}</h1><p>{description}</p></header>;
 }
