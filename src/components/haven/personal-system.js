@@ -42,11 +42,13 @@ export function buildPractice(input={}){
  if(!MODES.includes(input.mode))throw Error("Choose a routine mode.");
  if(!STATUSES.includes(input.status))throw Error("Choose what actually happened.");
  const action=clean(input.action,160);
+ const existingTaskId=ref(input.existingTaskId);
+ if(action&&existingTaskId)throw Error("Choose an existing action or a new one, not both.");
  const raw=input.minutes;
  const minutes=raw==null||raw===""?null:Number(raw);
  if(minutes!==null&&(!Number.isInteger(minutes)||minutes<1||minutes>1440))throw Error("Enter 1–1440 minutes or leave effort unknown.");
- if((input.status==="paused"||input.status==="skipped")&&action)throw Error("A paused or skipped entry cannot schedule an action. Save it without an action, or create a separate plan.");
- return {version:1,mode:input.mode,status:input.status,action,minutes,reflection:clean(input.reflection,3000)};
+ if((input.status==="paused"||input.status==="skipped")&&(action||existingTaskId))throw Error("A paused or skipped entry cannot schedule an action. Save it without an action, or create a separate plan.");
+ return {version:1,mode:input.mode,status:input.status,action,minutes,reflection:clean(input.reflection,3000),...(existingTaskId?{existingTaskId}:{})};
 }
 
 export function decodePractice(n,id){
@@ -64,7 +66,8 @@ export async function saveSystem(service,input,id,read=work=>work()){
 export async function savePractice(service,systemId,input,id,read=work=>work()){
  const plan=decodeSystem(await read(()=>service.get("Note",systemId)));
  const p=buildPractice(input);
- if(!plan[p.mode]&&p.action)throw Error("Define this mode in a revised system before adding an action.");
+ if(!plan[p.mode]&&(p.action||p.existingTaskId))throw Error("Define this mode in a revised system before adding an action.");
+ if(p.existingTaskId){const task=await read(()=>service.get("Task",p.existingTaskId));if(!task?.id||task.status!=="open")throw Error("Choose an available open action.");}
  return saveNote(service,{title:"System practice · "+systemId,kind:"general",body:JSON.stringify(p),tags:[PRACTICE_TAG,"haven-system-parent:"+systemId,requestTag(id)]},read);
 }
 
