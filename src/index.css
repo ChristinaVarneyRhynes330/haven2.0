@@ -334,3 +334,98 @@ html[data-haven="independent"].dark {
 @media (max-width:750px){.haven-header{gap:12px;padding:16px}.haven-brand strong{font-size:22px}.haven-brand small{font-size:8px}.haven-brand-emblem{width:34px;height:34px;font-size:25px}.haven-header-tools{gap:4px}.haven-icon-button{width:40px;height:40px}.haven-nav-link{flex:1;padding:10px 8px;font-size:12px;gap:5px}.haven-nav-link svg{width:16px;height:16px}.haven-main{padding:8px 16px 30px}.haven-hero{grid-template-columns:1fr;min-height:0;padding:28px 24px}.haven-orbit{height:245px;max-width:280px;margin-top:18px;transform:scale(.85)}.haven-portals{grid-template-columns:1fr}.haven-portal{min-height:0}.haven-choices,.haven-capacities{grid-template-columns:1fr}.haven-academy-feature{grid-template-columns:1fr}.haven-feature-mark{display:none}.haven-action-row>*{width:100%}.haven-departments{grid-template-columns:1fr}.haven-pages{gap:22px}}
 @media(max-width:390px){.haven-header-tools{width:100%;justify-content:flex-end}.haven-nav-link{font-size:11px}.haven-brand small{letter-spacing:.06em}}
 @media(prefers-reduced-motion:reduce){.haven-shell *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Experience reconstruction — independent workspace only. */
+html[data-haven="independent"] .haven-experience{
+  --haven-ink:#1c352e;--haven-soft:#43584f;--haven-line:#b0b8a6;--haven-paper:#fffaf0;--haven-glass:rgba(255,251,242,.91);
+  background:radial-gradient(ellipse at 86% 15%,#c7adc9 0,transparent 38%),radial-gradient(ellipse at 12% 10%,#aac9bf 0,transparent 43%),linear-gradient(145deg,#f2e7d6,#c4d7d4 58%,#e2ced1);
+}
+html[data-haven="independent"].dark .haven-experience{
+  --haven-ink:#fff3e3;--haven-soft:#d3dedb;--haven-line:#718b8a;--haven-paper:#112a33;--haven-glass:rgba(13,32,40,.93);
+  background:radial-gradient(ellipse at 12% 2%,#1e544c 0,transparent 37%),radial-gradient(ellipse at 95% 25%,#522a49 0,transparent 43%),linear-gradient(140deg,#07171e,#102633 60%,#211b32);
+}
+.haven-experience .haven-header{max-width:1680px;padding:14px 24px;gap:12px;border-bottom:1px solid var(--haven-line);background:var(--haven-glass);backdrop-filter:blur(20px)}
+.haven-experience .haven-brand strong{font-size:25px}
+.haven-experience .haven-brand-emblem{background:linear-gradient(145deg,#fff3d4,#a48556 45%,#644c34);color:#251e15;border-color:#f6e5b9;box-shadow:inset 0 1px 1px #fff,0 4px 12px #241d2433}
+.haven-experience .haven-nav{box-shadow:inset 0 1px 1px #ffffff28;background:var(--haven-paper)}
+.haven-experience .haven-nav-link{padding:7px 15px;min-height:40px}
+.haven-workbench{max-width:1680px;margin:auto;display:grid;grid-template-columns:208px minmax(0,1fr);gap:20px;padding:20px 24px}
+.haven-experience .haven-main{width:100%;min-width:0;max-width:none;padding:0}
+.haven-experience .haven-pages{gap:22px}
+.haven-toolrail{align-self:start;position:sticky;top:16px;background:var(--haven-glass);border:1px solid var(--haven-line);border-radius:20px;padding:16px 10px;box-shadow:0 14px 32px #152c3326,inset 0 1px 0 #ffffff40}
+.haven-rail-title{padding:6px 10px 14px}
+.haven-rail-title h2,.haven-view-panel h2{font-family:var(--font-display);font-size:25px}
+.haven-toolrail nav{display:grid;gap:4px}
+.haven-tool-link{display:flex;align-items:center;gap:11px;padding:11px 10px;min-height:44px;border-radius:10px;font-size:13px;font-weight:500;color:var(--haven-ink);text-decoration:none}
+.haven-tool-link svg{flex:none;color:var(--haven-metal)}
+.haven-tool-link small{display:block;font-size:11px;color:var(--haven-soft)}
+.haven-tool-link:hover,.haven-tool-link.is-active{background:hsl(var(--secondary));outline:1px solid var(--haven-line)}
+.haven-rail-divider{border-top:1px solid var(--haven-line);margin:16px 8px 8px}
+.haven-rail-note{border-top:1px solid var(--haven-line);margin:16px 8px 0;padding:18px 2px 2px;color:var(--haven-soft);font-family:var(--font-display);font-style:italic;font-size:17px}
+.haven-rail-note span{color:var(--haven-metal);font-size:26px}
+.haven-mobile-toggle{display:none}
+.haven-view-panel{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:16px 24px 0;padding:18px;border-radius:16px;border:1px solid var(--haven-line);background:var(--haven-glass);color:var(--haven-ink)}
+.haven-view-panel>div{flex:1;min-width:220px}
+.haven-view-panel p,.haven-view-panel label{font-size:13px;color:var(--haven-soft)}
+.haven-view-panel label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.haven-view-panel select{border:1px solid var(--haven-line);border-radius:8px;background:var(--haven-paper);color:var(--haven-ink);padding:8px}
+.haven-hq{display:grid;gap:18px}
+.haven-hq-header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.haven-hq-header h1{font-family:var(--font-display);font-size:clamp(30px,3vw,46px);line-height:1.1;margin:8px 0;font-weight:400}
+.haven-hq-header p:not(.haven-kicker){color:var(--haven-soft)}
+.haven-hq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,278px);gap:16px;align-items:start}
+.haven-atlas-panel{--atlas-ink:#fff5e5;--atlas-soft:#e1e9e0;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#325d54 0,transparent 43%),radial-gradient(ellipse at 90% 100%,#5c3355 0,transparent 45%),linear-gradient(150deg,#0a242c,#102a37 55%,#161b32);color:var(--atlas-ink);border:1px solid #b9c5af;border-radius:22px;box-shadow:0 18px 42px #17262d40,inset 0 1px 0 #f0e3c56b}
+.haven-atlas-heading{display:flex;justify-content:space-between;align-items:center;padding:20px 22px 0;gap:12px}
+.haven-atlas-heading h2{font-family:var(--font-display);font-size:clamp(23px,2.4vw,31px);line-height:1.15;margin-top:6px}
+.haven-atlas-panel .haven-kicker{color:#e3d2b1}
+.haven-atlas-number{font-size:11px;letter-spacing:.16em;color:#ead8b4}
+.haven-atlas-stage{height:390px;max-width:650px;margin:auto;position:relative}
+.haven-atlas-lines{position:absolute;width:100%;height:100%;color:#d9ddc5}
+.haven-atlas-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:116px;height:116px;border-radius:50%;border:1px solid #e9d2a3;background:radial-gradient(circle at 33% 22%,#99b6a6,#325e58 37%,#102d38 75%);box-shadow:inset 0 1px 7px #f4e3c4b3,0 0 36px #83c6ae65,0 14px 24px #061a28aa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff1d2;text-align:center}
+.haven-atlas-core span{font-family:var(--font-display);font-size:13px}.haven-atlas-core small{font-size:8px;letter-spacing:.12em}
+.haven-atlas-node{position:absolute;transform:translate(-50%,-50%);width:112px;display:grid;justify-items:center;align-content:start;gap:5px;padding:5px;border-radius:12px;text-align:center;color:#fff3e3;transition:filter .2s,background .2s}
+.haven-node-gem{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 29% 18%,#ffffff60,transparent 46%),linear-gradient(145deg,var(--node-tone),#142b35 70%);border:1px solid var(--node-tone);color:#fff9ef;box-shadow:inset 0 1px 2px #ffffff96,0 5px 15px #0617219c}
+.haven-node-label{font-size:11px;line-height:1.3;font-weight:600;max-width:110px;background:#071c2ce8;border-radius:8px;padding:3px 5px}
+.haven-atlas-node:hover,.haven-atlas-node[aria-pressed="true"]{background:#f1d9ae18}
+.haven-atlas-node[aria-pressed="true"] .haven-node-gem,.haven-atlas-node:hover .haven-node-gem{box-shadow:inset 0 1px 4px #fff,0 0 22px var(--node-tone);border-color:#fff3db}
+.haven-atlas-node[aria-pressed="true"] .haven-node-label{outline:1px solid var(--node-tone)}
+.haven-atlas-selection{border-top:1px solid #c9d0b95c;background:#0b202be6;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.haven-atlas-selection>div{flex:1;min-width:190px}
+.haven-atlas-selection h3{font-family:var(--font-display);font-size:25px;line-height:1.15;margin:5px 0}
+.haven-atlas-selection p:not(.haven-kicker){color:var(--atlas-soft);font-size:14px}
+.haven-atlas-selection .haven-button{background:linear-gradient(145deg,#f6e6c8,#c8ab78);color:#30251a;border-color:#e9d2a3;box-shadow:inset 0 1px 0 #fff}
+.haven-context-rail{display:grid;gap:13px}
+.haven-context-panel{display:grid;gap:9px;padding:20px;background:var(--haven-glass);color:var(--haven-ink);border:1px solid var(--haven-line);border-radius:17px;box-shadow:0 8px 24px #162f3920,inset 0 1px 0 #ffffff48}
+.haven-context-panel h2{font-family:var(--font-display);font-size:28px;line-height:1.12}
+.haven-context-panel h3{font-family:var(--font-display);font-size:21px;line-height:1.18}
+.haven-context-panel p:not(.haven-kicker){font-size:14px;color:var(--haven-soft)}
+.haven-context-panel>svg{color:var(--haven-metal)}
+.haven-context-primary{background:linear-gradient(145deg,#254e48,#132b36);color:#fff5e8;border-color:#b7c6af}
+.haven-context-primary .haven-kicker,.haven-context-primary p:not(.haven-kicker),.haven-context-primary .haven-inline{color:#e6eadc}
+.haven-context-primary .haven-button{background:#f0dfba;color:#29251d}
+.haven-experience .haven-page-heading{padding:6px 0 0}
+.haven-experience .haven-page-heading h1{font-size:clamp(32px,3vw,48px)}
+.haven-experience .haven-surface{box-shadow:0 10px 30px #152e2e1c,inset 0 1px 0 #ffffff40}
+.haven-plain-label{display:none}
+.haven-experience[data-plain="true"] .haven-plain-label{display:inline}
+.haven-experience[data-plain="true"] .haven-editorial-label{display:none}
+.haven-experience[data-density="compact"] .haven-pages{gap:12px}
+.haven-experience[data-density="compact"] .haven-context-panel,.haven-experience[data-density="compact"] .haven-start,.haven-experience[data-density="compact"] .haven-department{padding:14px}
+.haven-experience[data-density="compact"] .haven-atlas-stage{height:340px}
+.haven-experience[data-focus="true"] .haven-workbench{grid-template-columns:minmax(0,1fr)}
+.haven-experience[data-focus="true"] .haven-toolrail,.haven-experience[data-focus="true"] .haven-mobile-toggle{display:none}
+.haven-experience[data-focus="true"] .haven-hq-grid{grid-template-columns:minmax(0,1fr)}
+.haven-experience[data-focus="true"] .haven-context-rail{display:none}
+html[data-haven="independent"] .haven-experience[data-contrast="high"]{--haven-ink:#10271c;--haven-soft:#253b30;--haven-line:#405649;--haven-glass:#fffdf6;--haven-paper:#fffdf6;background:#efe4d2}
+html[data-haven="independent"].dark .haven-experience[data-contrast="high"]{--haven-ink:#fff;--haven-soft:#f0f1ee;--haven-line:#b5c5c4;--haven-glass:#091c26;--haven-paper:#091c26;background:#07151e}
+.haven-experience[data-contrast="high"] .haven-atlas-panel,.haven-experience[data-contrast="high"] .haven-context-primary{background:#071923;border-color:#f1dfb8}
+.haven-experience[data-contrast="high"] .haven-atlas-selection{background:#071923}
+.haven-experience :focus-visible{outline:3px solid hsl(var(--ring));outline-offset:3px}
+.haven-atlas-panel :focus-visible{outline:3px solid #fff2c8}
+html[data-haven="independent"][data-haven-motion="reduced"] *,html[data-haven="independent"][data-haven-motion="reduced"] *::before,html[data-haven="independent"][data-haven-motion="reduced"] *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+@media(max-width:1250px){.haven-workbench{grid-template-columns:180px minmax(0,1fr);gap:14px;padding:16px}.haven-hq-grid{grid-template-columns:minmax(0,1fr)}.haven-context-rail{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.haven-workbench{grid-template-columns:minmax(0,1fr);padding:14px}.haven-toolrail{display:none;position:static}.haven-toolrail.is-open{display:block}.haven-mobile-toggle{display:grid}.haven-experience .haven-header{padding:12px 14px}.haven-context-rail{grid-template-columns:1fr}.haven-view-panel{margin:12px 14px 0}.haven-experience .haven-nav{order:3;width:100%}}
+@media(max-width:520px){.haven-experience .haven-header-tools{width:auto}.haven-atlas-stage{height:auto!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px}.haven-atlas-lines,.haven-atlas-core{display:none}.haven-atlas-node{position:static;transform:none;width:100%;min-height:80px;display:flex;align-items:center;text-align:left;gap:9px;justify-content:flex-start;border:1px solid #9ab5b563;padding:8px}.haven-node-gem{width:42px;height:42px;flex:none}.haven-node-label{max-width:none;background:transparent}.haven-atlas-heading,.haven-atlas-selection{padding:16px}.haven-atlas-selection .haven-button{width:100%}.haven-atlas-number{display:none}.haven-hq-header h1{font-size:32px}}
+@media(prefers-reduced-motion:no-preference){.haven-experience .haven-atlas-panel,.haven-experience .haven-context-panel{animation:haven-arrive .36s ease-out both}.haven-experience .haven-context-panel:nth-child(2){animation-delay:.06s}.haven-experience .haven-context-panel:nth-child(3){animation-delay:.12s}}
+@keyframes haven-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}

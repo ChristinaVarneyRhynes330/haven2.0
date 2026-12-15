@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { HavenAtlas } from "./HavenAtlas";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Brain, Compass, Fingerprint, Layers, Sprout, Wallet, LockKeyhole, Check, CircleHelp, Feather, Landmark, CalendarDays, ListChecks, NotebookPen, Search, Sparkles } from "lucide-react";
 import { useProfile, useCollection } from "@/lib/data";
@@ -54,21 +55,7 @@ export function Headquarters(){
   }
   const name=profile?.preferred_name?.trim();
   return <div className="haven-pages">
-    <section className="haven-hero">
-      <div className="haven-hero-content">
-        <p className="haven-kicker">HAVEN • YOUR PERSONAL HEADQUARTERS</p>
-        <h1>{name? "Welcome, "+name+".":"A place to begin again."}</h1>
-        <p className="haven-hero-sub">The art &amp; science of rebuilding your life.</p>
-        <p>Understand where you are. Discover what is possible. Build a life on your own terms, at a pace that works for you.</p>
-        <a className="haven-button haven-hero-button" href="#haven-start">Find my starting point <ArrowRight size={17} aria-hidden="true"/></a>
-      </div>
-      <div className="haven-orbit" aria-hidden="true"><div className="haven-orbit-ring ring-a"/><div className="haven-orbit-ring ring-b"/><div className="haven-orbit-ring ring-c"/><div className="haven-orbit-core"><Feather size={50} strokeWidth={.8}/><span>ROOTED IN<br/>POSSIBILITY</span></div><span className="orbit-label orbit-top">UNDERSTAND</span><span className="orbit-label orbit-left">LEARN</span><span className="orbit-label orbit-bottom">BUILD</span><span className="orbit-label orbit-right">BECOME</span></div>
-    </section>
-    <div className="haven-portals">
-      <Portal eyebrow="01 · Understand" title="Headquarters" to="/#haven-start" action="Discover your direction" icon={Compass}>Your circumstances, needs, capacity and possibilities.</Portal>
-      <Portal eyebrow="02 · Learn" title="Academy" to="/academy" action="Enter the Academy" icon={BookOpen} tone="blue">Knowledge that helps you understand your life and the world.</Portal>
-      <Portal eyebrow="03 · Build" title="Execution Studio" to="/execution" action="Turn insight into action" icon={Layers} tone="rose">One practical step, one supportive system, one choice at a time.</Portal>
-    </div>
+    <HavenAtlas name={name} onChoose={chooseDepartment}/>
     <section id="haven-start" className="haven-start haven-surface" aria-labelledby="haven-start-title">
       <div className="haven-start-intro"><p className="haven-kicker">A guided beginning · No prerequisites</p><h2 id="haven-start-title" tabIndex={-1}>What would help you most right now?</h2><p>Choose what feels useful today. This is a starting point, not a commitment or a score.</p></div>
       <fieldset disabled={saving.current}><legend>01 / Choose a direction</legend><div className="haven-choices">{PATHWAYS.map(p=><label className="haven-choice" key={p.id} data-selected={choice===p.id}><input type="radio" name="haven-direction" checked={choice===p.id} onChange={()=>choose(p.id)}/><span><strong>{p.title}</strong><small>{p.description}</small></span></label>)}</div></fieldset>

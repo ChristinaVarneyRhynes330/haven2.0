@@ -1,29 +1,78 @@
+import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTheme } from "next-themes";
-import { Compass, BookOpen, Layers, Sparkles, Sun, Moon, Settings, Search, Menu } from "lucide-react";
+import { Compass, BookOpen, Layers, Sparkles, Sun, Moon, Settings, Search, Menu, SlidersHorizontal, NotebookPen, CalendarDays, ListChecks, ChartNoAxesCombined, CircleHelp } from "lucide-react";
+import { useProfile } from "@/lib/data";
+import { DEFAULT_VIEW, normalizeView } from "./view-preferences.js";
 
 const places=[{to:"/",label:"Headquarters",icon:Compass,exact:true},{to:"/academy",label:"Academy",icon:BookOpen},{to:"/execution",label:"Execution",icon:Layers}];
+const tools=[{to:"/workspace",label:"Daily workspace",icon:Compass},{to:"/today",label:"Today",icon:CalendarDays},{to:"/tasks",label:"Actions",icon:ListChecks},{to:"/brain-dump",label:"Clear my mind",icon:NotebookPen},{to:"/review",label:"Weekly review",icon:ChartNoAxesCombined},{to:"/life-areas",label:"My life areas",icon:Layers}];
+const KEY="haven:view-preferences:v1";
+
 export function HavenShell({children}){
   const {resolvedTheme,setTheme}=useTheme();
   const dark=resolvedTheme==="dark";
   const pathname=useRouterState({select:s=>s.location.pathname});
+  const {profile,reload}=useProfile();
+  const [view,setView]=useState(DEFAULT_VIEW);
+  const [ready,setReady]=useState(false);
+  const [open,setOpen]=useState(false);
+  const [mobile,setMobile]=useState(false);
   const studio=pathname==="/learn"||pathname.startsWith("/learn/");
   const immersive=["/onboarding","/morning","/evening","/focus"].some(p=>pathname===p||pathname.startsWith(p+"/"));
-  // Existing full-screen learning and ritual interfaces retain their controls.
-  if(studio||immersive)return <div className="haven-legacy-flow"><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main" className={immersive?"mx-auto max-w-3xl px-4 py-6 sm:px-6":""}>{children}</main><Link className="haven-return" to={studio?"/academy":"/execution"}>Return to {studio?"Academy":"Execution"}</Link></div>;
-  return <div className="haven-shell">
+  useEffect(()=>{
+    try{setView(normalizeView(JSON.parse(window.localStorage.getItem(KEY)||"null")));}catch{/* storage unavailable */}
+    setReady(true);
+  },[]);
+  useEffect(()=>{
+    if(!ready)return;
+    try{window.localStorage.setItem(KEY,JSON.stringify(view));}catch{/* current session remains usable */}
+  },[view,ready]);
+  useEffect(()=>{setMobile(false);setOpen(false);},[pathname]);
+  useEffect(()=>{if(pathname!=="/settings")reload();},[pathname,reload]);
+  const reduced=view.motion==="reduced"||Boolean(profile?.reduced_motion);
+  useEffect(()=>{
+    const root=document.documentElement;
+    root.dataset.havenMotion=reduced?"reduced":"system";
+    return ()=>{delete root.dataset.havenMotion;};
+  },[reduced]);
+  const patch=(value)=>setView(v=>normalizeView({...v,...value}));
+  const attributes={"data-density":view.density,"data-contrast":view.contrast,"data-plain":view.plain?"true":"false","data-focus":view.focus?"true":"false"};
+  if(studio||immersive)return <div className="haven-legacy-flow" {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main" className={immersive?"mx-auto max-w-3xl px-4 py-6 sm:px-6":""}>{children}</main><Link className="haven-return" to={studio?"/academy":"/execution"}>Return to {studio?"Academy":"Execution"}</Link></div>;
+  return <div className="haven-shell haven-experience" {...attributes}>
     <a className="sr-only-focusable fixed top-2 left-2 z-50 haven-button" href="#main">Skip to content</a>
     <header className="haven-header">
       <Link to="/" className="haven-brand" aria-label="HAVEN Headquarters"><span className="haven-brand-emblem" aria-hidden="true">✧</span><span><strong>H A V E N</strong><small>THE ART &amp; SCIENCE OF LIVING</small></span></Link>
-      <nav aria-label="Main environments" className="haven-nav">{places.map(p=><Link key={p.to} to={p.to} activeOptions={{exact:!!p.exact}} activeProps={{"aria-current":"page",className:"haven-nav-link is-active"}} className="haven-nav-link"><p.icon size={19} strokeWidth={1.6} aria-hidden="true"/><span>{p.label}</span></Link>)}</nav>
+      <nav aria-label="Main environments" className="haven-nav">{places.map(p=><Link key={p.to} to={p.to} activeOptions={{exact:!!p.exact}} activeProps={{"aria-current":"page",className:"haven-nav-link is-active"}} className="haven-nav-link"><p.icon size={18} strokeWidth={1.6} aria-hidden="true"/><span>{p.label}</span></Link>)}</nav>
       <div className="haven-header-tools">
         <Link className="haven-icon-button" to="/search" aria-label="Search your records" title="Search"><Search size={19}/></Link>
-        <button className="haven-icon-button" onClick={()=>setTheme(dark?"light":"dark")} type="button" title={dark?"Antique Reverie light theme":"Enchanted Forest dark theme"} aria-label={dark?"Switch to Antique Reverie light theme":"Switch to Enchanted Forest dark theme"}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button>
-        <Link className="haven-icon-button" to="/settings" aria-label="Settings" title="Settings"><Settings size={19}/></Link>
-        <Link className="haven-icon-button" to="/more" aria-label="All existing tools" title="All tools"><Menu size={20}/></Link>
+        <button className="haven-icon-button" onClick={()=>setTheme(dark?"light":"dark")} type="button" aria-label={dark?"Switch to Antique Reverie light theme":"Switch to Enchanted Forest dark theme"}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button>
+        <button className="haven-icon-button" type="button" aria-expanded={open} aria-controls="haven-view-controls" aria-label="Appearance and accessibility" onClick={()=>setOpen(v=>!v)}><SlidersHorizontal size={19}/></button>
+        <button className="haven-icon-button haven-mobile-toggle" type="button" aria-label="Workspace navigation" aria-expanded={mobile} aria-controls="haven-tools" onClick={()=>setMobile(v=>!v)}><Menu size={20}/></button>
       </div>
     </header>
-    <main id="main" className="haven-main">{children}</main>
-    <footer className="haven-footer"><span>HAVEN · Develop at your own pace.</span><Link to="/assistant"><Sparkles size={16}/> Genius workspace <small>AI offline in pilot</small></Link><Link to="/workspace">Original daily workspace</Link><Link to="/more">All tools</Link></footer>
+    {open&&<section id="haven-view-controls" className="haven-view-panel" aria-label="Appearance and accessibility">
+      <div><p className="haven-kicker">Make this space yours</p><h2>Comfort & clarity</h2><p>Changes apply immediately and are saved on this device.</p></div>
+      <label>Layout <select value={view.density} onChange={e=>patch({density:e.target.value})}><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+      <label>Contrast <select value={view.contrast} onChange={e=>patch({contrast:e.target.value})}><option value="rich">Editorial</option><option value="high">High contrast</option></select></label>
+      <label>Motion <select value={view.motion} onChange={e=>patch({motion:e.target.value})}><option value="system">Follow system</option><option value="reduced">Reduce motion</option></select></label>
+      {profile?.reduced_motion&&<p>Reduced motion is also enabled in your profile.</p>}
+      <label><input type="checkbox" checked={view.plain} onChange={e=>patch({plain:e.target.checked})}/> Plain-language workspace labels</label>
+      <label><input type="checkbox" checked={view.focus} onChange={e=>patch({focus:e.target.checked})}/> Focus layout (hide side navigation)</label>
+      <button className="haven-inline" type="button" onClick={()=>setView(DEFAULT_VIEW)}>Reset display preferences</button>
+    </section>}
+    <div className="haven-workbench">
+      <aside className={"haven-toolrail "+(mobile?"is-open":"")} id="haven-tools">
+        <div className="haven-rail-title"><p className="haven-kicker">Your workspace</p><h2>Daily life</h2></div>
+        <nav aria-label="Daily workspace tools">{tools.map(t=><Link key={t.to} to={t.to} className="haven-tool-link" activeProps={{"aria-current":"page",className:"haven-tool-link is-active"}}><t.icon size={18} strokeWidth={1.5} aria-hidden="true"/><span>{t.label}</span></Link>)}</nav>
+        <div className="haven-rail-divider"/>
+        <Link className="haven-tool-link" to="/assistant"><Sparkles size={18} aria-hidden="true"/><span>Genius <small>AI offline in pilot</small></span></Link>
+        <Link className="haven-tool-link" to="/settings"><Settings size={18} aria-hidden="true"/> Account & privacy</Link>
+        <Link className="haven-tool-link" to="/more"><CircleHelp size={18} aria-hidden="true"/> All tools</Link>
+        <div className="haven-rail-note"><span>✧</span><p>Develop at your own pace.</p></div>
+      </aside>
+      <main id="main" className="haven-main">{children}</main>
+    </div>
+    <footer className="haven-footer"><span>HAVEN · Your life, your pace.</span><Link to="/workspace">Daily workspace</Link><Link to="/settings">Privacy & settings</Link><Link to="/more">All tools</Link></footer>
   </div>;
 }
