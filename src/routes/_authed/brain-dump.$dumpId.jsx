@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { ManualCaptureReview } from "@/components/haven/ManualCapture";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, Inbox, Sparkles, Trash2 } from "lucide-react";
 import { entityService } from "@/services/entity-service";
@@ -14,8 +15,10 @@ import { fmtDate, fmtTime } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/brain-dump/$dumpId")({
   head: () => ({ meta: [{ title: "Review · LifeOS" }] }),
-  component: DumpReviewPage,
+  component: import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? IndependentReviewRoute : DumpReviewPage,
 });
+
+function IndependentReviewRoute(){const {dumpId}=Route.useParams();return <ManualCaptureReview key={dumpId} dumpId={dumpId}/>;}
 
 function DumpReviewPage() {
   const { dumpId } = Route.useParams();

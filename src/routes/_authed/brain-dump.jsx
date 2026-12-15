@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ManualCapture } from "@/components/haven/ManualCapture";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { ArrowRight, Inbox, Loader2, Mic, Search, Sparkles, Square } from "lucide-react";
 import { entityService } from "@/services/entity-service";
@@ -17,8 +18,13 @@ import { useNavigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authed/brain-dump")({
   head: () => ({ meta: [{ title: "Brain dump · LifeOS" }] }),
-  component: BrainDumpPage,
+  component: import.meta.env.VITE_HAVEN_INDEPENDENT === "true" ? IndependentCaptureRoute : BrainDumpPage,
 });
+
+function IndependentCaptureRoute(){
+  const match=useMatchRoute();
+  return match({to:"/brain-dump/$dumpId"})?<Outlet/>:<ManualCapture/>;
+}
 
 function BrainDumpPage() {
   const navigate = useNavigate();
