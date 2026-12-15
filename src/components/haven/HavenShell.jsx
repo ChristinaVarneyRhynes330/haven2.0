@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTheme } from "next-themes";
-import { Compass, BookOpen, Layers, Sparkles, Sun, Moon, Settings, Search, Menu, SlidersHorizontal, NotebookPen, CalendarDays, ListChecks, ChartNoAxesCombined, CircleHelp } from "lucide-react";
+import { Compass, BookOpen, Layers, Sparkles, Sun, Moon, Settings, Search, Menu, SlidersHorizontal, NotebookPen, CalendarDays, Wallet, ListChecks, ChartNoAxesCombined, CircleHelp } from "lucide-react";
 import { useProfile } from "@/lib/data";
 import { DEFAULT_VIEW, normalizeView } from "./view-preferences.js";
 
 const places=[{to:"/",label:"Headquarters",icon:Compass,exact:true},{to:"/academy",label:"Academy",icon:BookOpen},{to:"/execution",label:"Execution",icon:Layers}];
-const tools=[{to:"/workspace",label:"Daily workspace",icon:Compass},{to:"/today",label:"Today",icon:CalendarDays},{to:"/tasks",label:"Actions",icon:ListChecks},{to:"/brain-dump",label:"Clear my mind",icon:NotebookPen},{to:"/review",label:"Weekly review",icon:ChartNoAxesCombined},{to:"/life-areas",label:"My life areas",icon:Layers}];
+const tools=[{to:"/workspace",label:"Daily workspace",icon:Compass},{to:"/today",label:"Today",icon:CalendarDays},{to:"/financial-lab",label:"Financial Lab",icon:Wallet},{to:"/tasks",label:"Actions",icon:ListChecks},{to:"/brain-dump",label:"Clear my mind",icon:NotebookPen},{to:"/review",label:"Weekly review",icon:ChartNoAxesCombined},{to:"/life-areas",label:"My life areas",icon:Layers}];
 const KEY="haven:view-preferences:v1";
 
 export function HavenShell({children}){
