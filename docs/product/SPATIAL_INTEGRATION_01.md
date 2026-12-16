@@ -1,0 +1,7 @@
+# Approved spatial interaction — first integration
+
+Preserves the three-room artwork-backed prototype: Academy (left), Headquarters (center), Execution (right), with drag-follow, dimensional frames, click-to-select, explicit Enter, arrow/dot controls, touch-axis discrimination and reduced motion. Initial HQ opens the portal; direct links and header navigation open real routes. Environments button returns to the portal without unmounting the current workspace while selection remains on the portal. Entering a different route uses existing TanStack routes; unsaved form state is not promised across route changes. No global swipe handler on forms, lessons or workspaces. No database or data writes, external dependencies, seeded records or paid services.
+
+The original user-designed 1920x1080 WebP must be copied locally to public/art/haven-spatial-art.webp. This commit contains the integration, not the image bytes. The asset is optional and the background remains a readable gradient when absent. No remotely hosted asset. Do not commit personal artwork unless the owner approves publication/distribution.
+
+Five isolated navigation-model tests, browser build, touchscreen gesture checks, focus/scroll behavior, forced colors, reduced motion, direct links and actual account workflows remain subject to local acceptance. This is first integration of the chosen concept, not a visual or browser sign-off.
