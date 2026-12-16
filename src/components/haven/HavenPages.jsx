@@ -19,7 +19,8 @@ function Section({label,title,children,action}){
 function ProgressCard(){
   const p=useCollection("ProgramDay",{program_id:PROGRAM.id},{limit:60});
   const completed=new Set(p.items.filter(x=>x.status==="done").map(x=>Number(x.day_number)));
-  const next=PROGRAM_DAYS.find(d=>!completed.has(d.n));
+  const resumable=p.items.filter(x=>x.status==="in_progress").sort((a,b)=>String(b.updated_date||"").localeCompare(String(a.updated_date||""))).find(x=>PROGRAM_DAYS.some(d=>d.n===Number(x.day_number)));
+  const next=(resumable&&PROGRAM_DAYS.find(d=>d.n===Number(resumable.day_number)))||PROGRAM_DAYS.find(d=>!completed.has(d.n));
   return <div className="haven-resume haven-surface">
     <BookOpen size={26} strokeWidth={1.4} aria-hidden="true"/>
     <div><p className="haven-kicker">Your learning journey</p><h3>Starting From Zero</h3>

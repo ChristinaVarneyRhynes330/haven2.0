@@ -16,7 +16,7 @@ import { withUserScope } from "@/services/entity-service";
 const independent=import.meta.env.VITE_HAVEN_INDEPENDENT==="true";
 
 export function ProgramDayPage({ day }) {
-  const { recordFor, setDay, loading, error } = useProgram();
+  const { recordFor, setDay, loading, error,reload } = useProgram();
   const {user}=useAuth();const lock=useRef(false);
   const record = recordFor(day.n);
   const week = weekOf(day.n);
@@ -68,7 +68,7 @@ export function ProgramDayPage({ day }) {
   };
 
   const addToTasks = async () => {
-    if(independent){if(lock.current||!user?.id)return;lock.current=true;setBusy(true);try{const result=await withUserScope(user.id,s=>saveLearningAction(s,"program:"+day.n,day.activity.title,day.activity.text));toast.success(result.reused?"Existing action retained":"Action saved");}catch{toast.error("Action not confirmed. Check your tasks before retrying.");}finally{lock.current=false;setBusy(false);}return;}
+    if(independent){if(lock.current||!user?.id)return;lock.current=true;setBusy(true);try{const run=()=>withUserScope(user.id,s=>saveLearningAction(s,"program:"+day.n,day.activity.title,day.activity.text));const result=await (navigator.locks?.request?navigator.locks.request("haven-learning",{ifAvailable:true},held=>{if(!held)throw Error("Save in progress.");return run();}):run());toast.success(result.reused?"Existing action retained":"Action saved");}catch{toast.error("Action not confirmed. Check your tasks before retrying.");}finally{lock.current=false;setBusy(false);}return;}
     await entityService.create("Task", {
       title: day.activity.title,
       description: day.activity.text,
@@ -191,13 +191,14 @@ export function ProgramDayPage({ day }) {
       </section>
 
       <section aria-label="Reflection" className="space-y-2">
-        {independent&&error&&<p role="alert" className="text-sm text-destructive">Progress could not load. Saving is disabled until the record can be checked.</p>}
+        {independent&&error&&<p role="alert" className="text-sm text-destructive">Progress could not load. Saving is disabled until the record can be checked. <button type="button" className="underline" onClick={reload}>Retry</button></p>}
         <label htmlFor="reflection" className="text-sm font-medium">
           Your reflection
         </label>
         <Textarea
           id="reflection"
           value={reflection}
+          disabled={loading||busy||!!error}
           onChange={(event) => setReflection(event.target.value)}
           placeholder="One word is enough. Approximate answers are acceptable."
           className="min-h-[120px] resize-y bg-card text-[15px] leading-relaxed"

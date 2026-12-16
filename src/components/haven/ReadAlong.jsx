@@ -4,7 +4,7 @@ import {SPEEDS} from "./learning-core.js";
 // Only explicitly local browser voices are eligible. Text never goes to a remote voice.
 export function ReadAlong({segments}){
  const [rate,setRate]=useState(1.25),[voices,setVoices]=useState([]),[voiceName,setVoiceName]=useState(""),[active,setActive]=useState(-1),[status,setStatus]=useState("idle"),[error,setError]=useState("");
- const generation=useRef(0),utterance=useRef(null),index=useRef(0);
+ const generation=useRef(0),utterance=useRef(null);
  const key=JSON.stringify(segments);
  useEffect(()=>{if(typeof window==="undefined"||!window.speechSynthesis)return;const synth=window.speechSynthesis;const load=()=>setVoices(synth.getVoices().filter(v=>v.localService===true));load();synth.addEventListener("voiceschanged",load);return()=>synth.removeEventListener("voiceschanged",load);},[]);
  function stop(){generation.current++;if(typeof window!=="undefined")window.speechSynthesis?.cancel();utterance.current=null;setActive(-1);setStatus("idle");}
@@ -15,7 +15,7 @@ export function ReadAlong({segments}){
   if(!synth||!chosen){setError("No local narration voice is available. The text remains available to read.");return;}
   const run=++generation.current;
   function next(i){if(generation.current!==run)return;if(i>=segments.length){setActive(-1);setStatus("idle");return;}
-   index.current=i;setActive(i);setStatus("playing");
+   setActive(i);setStatus("playing");
    const u=new SpeechSynthesisUtterance(segments[i]);utterance.current=u;u.voice=chosen;u.rate=rate;
    u.onend=()=>next(i+1);u.onerror=()=>{if(generation.current===run){setStatus("idle");setActive(-1);setError("Narration stopped. You can try again or continue reading.");}};
    synth.speak(u);

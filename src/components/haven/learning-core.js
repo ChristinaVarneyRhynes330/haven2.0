@@ -15,8 +15,8 @@ export async function saveLearningProgress(service,entity,query,patch,read=fn=>f
  const next={...patch};
  if(entity==="LessonProgress"&&old?.status==="done"){
   // Re-reading does not erase the existing completion or its date.
-  next.status="done";next.completed_at=old.completed_at;
-  next.step_index=old.step_index;
+  next.status="done";if(old.completed_at!==undefined)next.completed_at=old.completed_at;else delete next.completed_at;
+  if(old.step_index!==undefined)next.step_index=old.step_index;else delete next.step_index;
  }
  const saved=old?.id?await service.update(entity,old.id,next):await service.create(entity,{...query,...next});
  if(!saved?.id)throw Error("Progress save not confirmed.");return saved;

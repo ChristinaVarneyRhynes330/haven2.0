@@ -13,7 +13,7 @@ const chipActive = "border-primary bg-primary text-primary-foreground hover:bord
 export function Library() {
   const [query, setQuery] = useState("");
   const [track, setTrack] = useState("all");
-  const { recordFor, done, total } = useLessons();
+  const { recordFor, done, total, loading,error,reload } = useLessons();
 
   const term = query.trim().toLowerCase();
   const results = LESSONS.filter((lesson) => {
@@ -33,11 +33,12 @@ export function Library() {
           Every lesson, in any order.
         </h1>
         <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-          {done} of {total} explored. Nothing is locked, and there is no recommended sequence
+          {loading?"Reading your progress…":error?"Progress unavailable.":done+" of "+total+" explored."} Nothing is locked, and there is no recommended sequence
           you can fall behind on.
         </p>
       </header>
 
+      {error&&<button type="button" className="text-sm underline" onClick={reload}>Retry progress read</button>}
       <div className="relative">
         <Search
           className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -77,7 +78,7 @@ export function Library() {
       {results.length ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((lesson) => (
-            <LessonCard key={lesson.id} lesson={lesson} status={recordFor(lesson.id)?.status} />
+            <LessonCard key={lesson.id} lesson={lesson} status={loading||error?undefined:recordFor(lesson.id)?.status} />
           ))}
         </div>
       ) : (

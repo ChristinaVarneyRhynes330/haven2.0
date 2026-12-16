@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Clock, Sparkles } from "lucide-react";
+import { ErrorBlock,LoadingBlock } from "@/components/shared/States";
 import { Surface, SectionHeader } from "@/components/shared/Surface";
 import { Button } from "@/components/ui/button";
 import { LessonCard } from "@/components/learn/LessonCard";
@@ -15,12 +16,14 @@ const CAPACITY = [
 ];
 
 export function StudioHome() {
-  const { done, total, next, loading, recordFor } = useLessons();
+  const { done, total, next, loading, error,reload,recordFor } = useLessons();
   const [capacity, setCapacity] = useState("some");
 
   const limit = CAPACITY.find((option) => option.id === capacity)?.max ?? 99;
   const suggestions = LESSONS.filter((lesson) => lesson.minutes <= limit).slice(0, 3);
   const percent = Math.round((done / total) * 100);
+  if(error)return <div className="space-y-3"><ErrorBlock message="Lesson progress could not load." onRetry={reload}/><Link to="/learn/library">Browse the library without progress information</Link></div>;
+  if(loading)return <LoadingBlock/>;
 
   return (
     <div className="animate-fade-in space-y-9">

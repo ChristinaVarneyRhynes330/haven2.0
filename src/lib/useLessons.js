@@ -5,7 +5,7 @@ import { LESSONS, LESSON_COUNT } from "@/lib/lessons";
 
 /** The learner's own progress through the studio. */
 export function useLessons() {
-  const { items, loading, reload } = useCollection("LessonProgress", {}, { limit: 200 });
+  const { items, loading, error, reload } = useCollection("LessonProgress", {}, { limit: 200 });
 
   const byLesson = useMemo(() => {
     const map = new Map();
@@ -14,7 +14,7 @@ export function useLessons() {
   }, [items]);
 
   const done = LESSONS.filter((lesson) => byLesson.get(lesson.id)?.status === "done").length;
-  const next = LESSONS.find((lesson) => byLesson.get(lesson.id)?.status !== "done") || null;
+  const next = LESSONS.filter(lesson=>byLesson.get(lesson.id)?.status==="in_progress").sort((a,b)=>String(byLesson.get(b.id)?.updated_date||"").localeCompare(String(byLesson.get(a.id)?.updated_date||"")))[0] || LESSONS.find((lesson) => byLesson.get(lesson.id)?.status !== "done") || null;
 
   const save = async (lessonId, patch) => {
     const existing = byLesson.get(lessonId);
@@ -32,6 +32,7 @@ export function useLessons() {
     total: LESSON_COUNT,
     next,
     loading,
+    error,
     reload,
     save,
   };

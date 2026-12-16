@@ -1,3 +1,4 @@
+import {ErrorBlock,LoadingBlock} from "@/components/shared/States";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Check, Feather, GraduationCap, ShieldQuestion } from "lucide-react";
 import { Surface, SectionHeader } from "@/components/shared/Surface";
@@ -7,8 +8,10 @@ import { PROGRAM } from "@/lib/program";
 import { useProgram } from "@/lib/useProgram";
 
 export function ProgramOverview() {
-  const { done, total, next, loading, recordFor } = useProgram();
+  const { done, total, next, loading,error,reload, recordFor } = useProgram();
   const percent = Math.round((done / total) * 100);
+  if(loading)return <LoadingBlock/>;
+  if(error)return <ErrorBlock message="Program progress could not load. Try again before relying on completion counts." onRetry={reload}/>;
 
   return (
     <div className="animate-fade-in space-y-9">
@@ -44,7 +47,7 @@ export function ProgramOverview() {
           {next ? (
             <Button asChild className="rounded-full">
               <Link to="/program/$day" params={{ day: String(next.n) }}>
-                {done ? `Continue Day ${next.n}` : "Begin Day 1"}
+                {recordFor(next.n)?.status==="in_progress"?`Resume Day ${next.n}`:`Open Day ${next.n}`}
                 <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
