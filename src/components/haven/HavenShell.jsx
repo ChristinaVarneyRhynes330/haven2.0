@@ -31,6 +31,8 @@ export function HavenShell({children}){
   const [ready,setReady]=useState(false);
   const [open,setOpen]=useState(false);
   const [mobile,setMobile]=useState(false);
+  const environment=environmentForPath(pathname);
+  const scene=ENVIRONMENTS[environment];
   const studio=pathname==="/learn"||pathname.startsWith("/learn/");
   const immersive=["/onboarding","/morning","/evening","/focus"].some(p=>pathname===p||pathname.startsWith(p+"/"));
   useEffect(()=>{
@@ -58,9 +60,9 @@ export function HavenShell({children}){
   function enterRoom(i){setPortal(false);setRoom(i);const to=ENVIRONMENTS[i].to;if(pathname!==to){entering.current=true;navigate({to});}else requestAnimationFrame(()=>mainRef.current?.focus({preventScroll:true}));}
   const patch=(value)=>setView(v=>normalizeView({...v,...value}));
   const attributes={"data-density":view.density,"data-contrast":high?"high":"rich","data-plain":view.plain?"true":"false","data-focus":view.focus?"true":"false"};
-  if(pathname==="/onboarding")return <div className="haven-onboarding-shell" {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main">{children}</main></div>;
-  if(studio||immersive)return <div className="haven-legacy-flow" {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main" className={immersive?"mx-auto max-w-3xl px-4 py-6 sm:px-6":""}>{children}</main><Link className="haven-return" to={studio?"/academy":"/execution"}>Return to {studio?"Academy":"Execution"}</Link></div>;
-  return <div className="haven-shell haven-experience" data-spatial={portal?"portal":"workspace"} data-room={room} data-environment={pathname==="/academy"?"academy":pathname==="/execution"?"execution":pathname==="/"?"hq":"department"} {...attributes}>
+  if(pathname==="/onboarding")return <div className="haven-onboarding-shell haven-scene-flow" data-scene="1" {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main">{children}</main></div>;
+  if(studio||immersive)return <div className="haven-legacy-flow haven-scene-flow" data-scene={environment} {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><div className="haven-scene-escape"><Link to={studio?"/academy":"/execution"} className="haven-scene-back"><span aria-hidden="true">←</span> {studio?"Academy":"Execution"}</Link><span>HAVEN · {studio?"Learning sanctuary":"Focused workspace"}</span></div><main id="main" className={immersive?"mx-auto max-w-3xl px-4 py-6 sm:px-6":""}>{children}</main><Link className="haven-return" to={studio?"/academy":"/execution"}>Return to {studio?"Academy":"Execution"}</Link></div>;
+  return <div className="haven-shell haven-experience" data-spatial={portal?"portal":"workspace"} data-room={room} data-scene={environment} data-tools-open={mobile?"true":"false"} data-environment={pathname==="/academy"?"academy":pathname==="/execution"?"execution":pathname==="/"?"hq":"department"} {...attributes}>
     <a className="sr-only-focusable fixed top-2 left-2 z-50 haven-button" href="#main" onClick={()=>setPortal(false)}>Skip to content</a>
     <header className="haven-header">
       <Link to="/" onClick={()=>{setPortal(pathname==="/");setRoom(1);}} className="haven-brand" aria-label="HAVEN Headquarters"><span className="haven-brand-emblem" aria-hidden="true">✧</span><span><strong>H A V E N</strong><small>THE ART &amp; SCIENCE OF LIVING</small></span></Link>
@@ -70,7 +72,7 @@ export function HavenShell({children}){
         <Link className="haven-icon-button" to="/search" aria-label="Search your records" title="Search"><Search size={19}/></Link>
         <button className="haven-icon-button" onClick={()=>setTheme(dark?"light":"dark")} type="button" aria-label={dark?"Switch to Antique Reverie light theme":"Switch to Enchanted Forest dark theme"}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button>
         <button className="haven-icon-button" type="button" aria-expanded={open} aria-controls="haven-view-controls" aria-label="Appearance and accessibility" onClick={()=>setOpen(v=>!v)}><SlidersHorizontal size={19}/></button>
-        <button className="haven-icon-button haven-mobile-toggle" type="button" aria-label="Workspace navigation" aria-expanded={mobile} aria-controls="haven-tools" onClick={()=>setMobile(v=>!v)}><Menu size={20}/></button>
+        {!portal&&!view.focus&&<button className="haven-spatial-return haven-tools-toggle" type="button" aria-expanded={mobile} aria-controls="haven-tools" onClick={()=>setMobile(v=>!v)}><Menu size={18} aria-hidden="true"/>{mobile?"Hide tools":"Tools"}</button>}
       </div>
     </header>
     {open&&<section id="haven-view-controls" className="haven-view-panel" aria-label="Appearance and accessibility">
@@ -86,7 +88,7 @@ export function HavenShell({children}){
     </section>}
     {portal&&<SpatialPortal active={room} onSelect={setRoom} onEnter={enterRoom} reduced={reduced}/>}
     <div className="haven-workbench" hidden={portal}>
-      <aside className={"haven-toolrail "+(mobile?"is-open":"")} id="haven-tools">
+      <aside className={"haven-toolrail "+(mobile?"is-open":"")} id="haven-tools" hidden={!mobile||view.focus}>
         <div className="haven-rail-title"><p className="haven-kicker">Your workspace</p><h2>Daily life</h2></div>
         <nav aria-label="Daily workspace tools">{groups.map(g=><div className="haven-tool-group" key={g.label}><h3>{g.label}</h3>{g.routes.map(route=>{const t=tools.find(x=>x.to===route);return <Link key={t.to} to={t.to} className="haven-tool-link" activeProps={{"aria-current":"page",className:"haven-tool-link is-active"}}><t.icon size={18} strokeWidth={1.5} aria-hidden="true"/><span>{t.label}</span></Link>;})}</div>)}</nav>
         <div className="haven-rail-divider"/>
@@ -95,7 +97,7 @@ export function HavenShell({children}){
         <Link className="haven-tool-link" to="/more"><CircleHelp size={18} aria-hidden="true"/> All tools</Link>
         <div className="haven-rail-note"><span>✧</span><p>Develop at your own pace.</p></div>
       </aside>
-      <main id="main" ref={mainRef} tabIndex={-1} className="haven-main">{children}</main>
+      <main id="main" ref={mainRef} tabIndex={-1} className="haven-main"><div className="haven-scene-caption"><span>0{environment+1} / 03</span><span>{scene.label}</span><span>{scene.verb}</span></div><div className="haven-scene-content">{children}</div></main>
     </div>
     <footer className="haven-footer" hidden={portal}><span>HAVEN · Your life, your pace.</span><Link to="/workspace">Daily workspace</Link><Link to="/settings">Privacy & settings</Link><Link to="/more">All tools</Link></footer>
   </div>;

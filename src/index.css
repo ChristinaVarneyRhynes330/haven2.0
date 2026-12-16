@@ -827,3 +827,136 @@ html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([
 .haven-experience[data-spatial="portal"] .haven-nav button {cursor:pointer;font:inherit;white-space:nowrap;min-height:44px;}
 .haven-experience[data-spatial="portal"][data-contrast="high"] .haven-header,.haven-experience[data-spatial="portal"][data-contrast="high"] .haven-nav {background:#101820;color:white;border-color:white;}
 .haven-experience[data-spatial="portal"] .haven-view-panel {position:relative;z-index:6;}
+
+/* Spatial integration 02 — enter the artwork, not a conventional dashboard.
+   Keep content opaque enough to read; use architectural frames and visible art
+   outside the work surfaces. All changes are scoped to the independent shell. */
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow){
+ --scene-position:50%;--scene-accent:#98718b;--scene-edge:#c7a87f;--scene-flare:#ffe0b6;
+ --scene-ink:#292034;--scene-muted:#51414f;--scene-glass:rgba(255,245,235,.88);
+ --scene-frame:linear-gradient(145deg,rgba(250,230,227,.91),rgba(232,216,232,.83));
+ --scene-depth:inset 0 0 0 4px #d7bca52b,inset 0 0 0 5px #c9a47768,inset 0 1px 2px #fff4dfc9,0 12px 30px #15233433;
+ --scene-bg:linear-gradient(145deg,#b29baa,#718996 50%,#514463);
+}
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow)[data-scene="0"]{
+ --scene-position:10%;--scene-accent:#507e89;--scene-bg:linear-gradient(145deg,#83a7a8,#4c7187 60%,#35425d);
+}
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow)[data-scene="2"]{
+ --scene-position:90%;--scene-accent:#85698f;--scene-bg:linear-gradient(145deg,#9b809e,#65617e 60%,#3d3c58);
+}
+html[data-haven="independent"].dark :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow){
+ --scene-ink:#fff1e4;--scene-muted:#e5d8e0;--scene-glass:rgba(24,30,49,.88);
+ --scene-frame:linear-gradient(145deg,rgba(59,44,65,.84),rgba(19,30,48,.93));
+ --scene-edge:#d4b98e;--scene-depth:inset 0 0 0 4px #e3c4a22b,inset 0 0 0 5px #d7b58a70,inset 0 1px 2px #fff0cc90,0 14px 32px #0713217a;
+}
+html[data-haven="independent"].dark :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow)[data-scene="0"]{
+ --scene-frame:linear-gradient(145deg,rgba(35,70,80,.83),rgba(17,34,52,.94));
+}
+html[data-haven="independent"].dark :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow)[data-scene="2"]{
+ --scene-frame:linear-gradient(145deg,rgba(62,51,81,.85),rgba(22,28,49,.94));
+}
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]){
+ --haven-ink:var(--scene-ink);--haven-soft:var(--scene-muted);--haven-glass:var(--scene-glass);--haven-line:var(--scene-edge);
+ min-height:100svh;color:var(--scene-ink);
+ background:linear-gradient(180deg,#111c3033,transparent 28%,#111b3066),url("/art/haven-spatial-art.webp") var(--scene-position) center/cover no-repeat,var(--scene-bg);
+ background-attachment:fixed;
+}
+html[data-haven="independent"].dark :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]){
+ background:linear-gradient(145deg,#10203140,#171a3050 70%,#111b3080),url("/art/haven-spatial-art.webp") var(--scene-position) center/cover no-repeat,var(--scene-bg);
+ background-attachment:fixed;
+}
+/* The tools library is a deliberate disclosure, available on every screen size.
+   Never hide routes entirely or create an overlay that traps keyboard focus. */
+.haven-experience[data-spatial="workspace"] .haven-workbench{
+ grid-template-columns:minmax(0,1fr);max-width:1440px;padding:clamp(12px,2.5vw,40px);gap:18px;
+}
+.haven-experience[data-spatial="workspace"][data-tools-open="true"]:not([data-focus="true"]) .haven-workbench{
+ grid-template-columns:minmax(200px,245px) minmax(0,1fr);
+}
+.haven-experience[data-spatial="workspace"] .haven-toolrail[hidden]{display:none!important}
+.haven-experience[data-spatial="workspace"] .haven-tools-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.haven-experience[data-spatial="workspace"] .haven-main{min-width:0}
+.haven-scene-content{min-width:0}
+.haven-scene-caption{display:flex;align-items:center;gap:12px;flex-wrap:wrap;letter-spacing:.12em;text-transform:uppercase;font-size:11px;font-weight:600;min-height:36px;padding:7px 14px;margin-bottom:10px;color:var(--scene-ink,hsl(var(--foreground)))}
+.haven-scene-caption span:last-child{margin-inline-start:auto}
+html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-scene-caption{
+ background:var(--scene-frame);border:1px solid var(--scene-edge);box-shadow:inset 0 1px 0 #ffebcbaa;backdrop-filter:blur(6px);
+}
+html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) :is(.haven-header,.haven-toolrail,.haven-view-panel){
+ background:var(--scene-frame);border:1px solid var(--scene-edge);color:var(--scene-ink);border-radius:4px;box-shadow:var(--scene-depth);backdrop-filter:blur(10px) saturate(125%);
+}
+/* Remove the previous solid wrapper: each material surface is its own glass pane. */
+html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-scene-content> :is(.space-y-6,.space-y-5){
+ padding:0;border:0;background:transparent;border-radius:0;
+}
+/* Text-bearing panels use contrast scrims; the artwork is revealed in the gaps. */
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]) :is(.haven-material,.haven-surface,.haven-editorial-header,.haven-page-heading,.haven-section-heading,.haven-reading-pane,.haven-composition-control,.haven-quiet){
+ background:var(--scene-frame);border:1px solid var(--scene-edge);border-radius:4px;color:var(--scene-ink);box-shadow:var(--scene-depth);backdrop-filter:blur(8px) saturate(115%);
+}
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]) :is(.haven-material,.haven-surface,.haven-editorial-header,.haven-page-heading,.haven-section-heading,.haven-reading-pane){
+ position:relative;
+}
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]) :is(.haven-material,.haven-surface,.haven-editorial-header,.haven-page-heading,.haven-reading-pane)::before{
+ content:"";position:absolute;inset:4px 12% auto;height:1px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#fff0d79c 25%,#fff7e4 50%,#fff0d79c 75%,transparent);box-shadow:0 0 9px #ffe0b698;
+}
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]) :is(.haven-editorial-header,.haven-page-heading){
+ padding:clamp(20px,3vw,34px);margin-bottom:12px;
+}
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]) .haven-editorial-header::after{display:none}
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]) :is(.haven-material,.haven-surface,.haven-editorial-header,.haven-reading-pane) .text-muted-foreground{
+ color:var(--scene-muted);
+}
+html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-department{
+ padding:24px;min-height:180px;border-radius:3px;box-shadow:var(--scene-depth);transition:box-shadow .18s,border-color .18s;
+}
+html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-department:is(:hover,:focus-visible){
+ border-color:var(--scene-flare);box-shadow:var(--scene-depth),0 0 15px #efc79d75;
+}
+/* Keep the old atlas visible but framed as an architectural window. */
+html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) :is(.haven-atlas-panel,.haven-context-panel,.haven-hq-header){
+ border-radius:4px;border-color:var(--scene-edge);box-shadow:var(--scene-depth);
+}
+html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-context-panel:not(.haven-context-primary){background:var(--scene-frame);color:var(--scene-ink)}
+html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-hq-header{
+ min-height:185px;background-position:center,var(--scene-position) 48%;
+}
+html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-atlas-panel{
+ background-position:center,center,var(--scene-position) 48%;
+}
+/* Forms retain solid input backgrounds so art never competes with editing. */
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select){
+ background-color:hsl(var(--background));color:hsl(var(--foreground));border-color:var(--scene-edge);
+}
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]) :is(.haven-material,.haven-surface):focus-within{
+ box-shadow:var(--scene-depth),0 0 13px #e6be8f40;
+}
+/* Reading and focused flows have their own quiet glass volume. */
+.haven-scene-flow{padding:clamp(12px,3vw,36px)}
+.haven-scene-escape{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:960px;margin:0 auto 18px;padding:10px 16px;font-size:12px}
+.haven-scene-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+html[data-haven="independent"] .haven-scene-flow:not([data-contrast="high"]) :is(.haven-scene-escape,.haven-return,.haven-lesson-workspace>h1,.haven-lesson-workspace>p,.haven-lesson-workspace>a){
+ background:var(--scene-frame);color:var(--scene-ink);border:1px solid var(--scene-edge);padding:12px 16px;border-radius:3px;
+}
+.haven-lesson-workspace{width:min(100%,850px);max-width:none}
+.haven-reading-pane{padding:clamp(16px,3vw,30px)}
+.haven-reader-controls{padding-bottom:12px;border-bottom:1px solid var(--scene-edge,hsl(var(--border)))}
+.haven-reader-controls :is(button,select){min-height:44px}
+.haven-reading-text p{font-size:clamp(1rem,1.3vw,1.125rem);line-height:1.8;padding:10px 12px}
+.haven-reading-text p[aria-current="true"]{outline:2px solid var(--scene-edge,hsl(var(--ring)));outline-offset:1px}
+.haven-genius-workspace{max-width:1000px;margin-inline:auto}
+html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-footer{
+ background:var(--scene-frame);border:1px solid var(--scene-edge);color:var(--scene-ink);margin:0 auto 18px;width:calc(100% - 48px);max-width:1370px;padding:16px 20px;
+}
+@media(max-width:850px){
+ .haven-experience[data-spatial="workspace"][data-tools-open="true"]:not([data-focus="true"]) .haven-workbench{grid-template-columns:minmax(0,1fr)}
+ .haven-experience[data-spatial="workspace"] .haven-toolrail.is-open{display:block;max-height:none;overflow:visible}
+ html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]){background-attachment:scroll;background-size:auto 100svh,auto 100svh,cover;background-color:#57677a}
+}
+@media(prefers-reduced-motion:reduce){.haven-scene-flow *,.haven-scene-flow *::before,.haven-scene-flow *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html[data-haven-motion="reduced"] .haven-scene-flow *{animation:none!important;transition:none!important}
+@media(forced-colors:active){
+ html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]){background:Canvas;color:CanvasText}
+ html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]) :is(.haven-material,.haven-surface,.haven-page-heading,.haven-editorial-header,.haven-reading-pane,.haven-scene-caption,.haven-scene-escape,.haven-toolrail,.haven-header){background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none;backdrop-filter:none}
+ html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow) :is(.haven-material,.haven-surface,.haven-editorial-header,.haven-page-heading,.haven-reading-pane)::before{display:none}
+}
