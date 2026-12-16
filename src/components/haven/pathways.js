@@ -35,5 +35,5 @@ export const DEPARTMENTS = [
   {name:"Identity & Income",number:"05",icon:"fingerprint",description:"Discover skills and possibilities for income.",pathway:"income"},
   {name:"Learning Academy",number:"06",icon:"book",description:"Develop understanding and apply it.",to:"/academy"},
   {name:"Execution Studio",number:"07",icon:"layers",description:"Turn intentions into manageable action.",to:"/execution"},
-  {name:"Digital Life Vault",number:"08",icon:"vault",description:"Find your saved records and manage your data.",to:"/settings",note:"Data controls available · dedicated vault in development"},
+  {name:"Digital Life Vault",number:"08",icon:"vault",description:"Find your saved records and manage your data.",to:"/vault",note:"Private record index · export and document references"},
 ];

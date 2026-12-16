@@ -16,6 +16,7 @@ import { isDecision,isDecisionReview } from "@/components/haven/decision-studio.
 import { isDirection,isDirectionReflection } from "@/components/haven/future-direction.js";
 import {isProject,isProjectVersion,isProjectEntry} from "@/components/haven/project-workspace.js";
 import {isResearch} from "@/components/haven/research-record.js";
+import {isDocument} from "@/components/haven/vault-records.js";
 const independent=import.meta.env.VITE_HAVEN_INDEPENDENT==="true";
 
 const TYPES = [
@@ -95,10 +96,10 @@ function SearchPage() {
             key: `note-${n.id}`,
             kind: "note",
             title: n.title,
-            meta: independent&&isResearch(n)?"Research & Knowledge · saved record":independent&&isProject(n)?"Execution · project workspace":independent&&isDirection(n)?"Future Self · saved direction":independent&&isDecision(n)?"Decision Studio · saved version":independent&&isSystem(n)?"Personal systems · saved version":independent&&isExperiment(n)?"Identity & Income · saved experiment":independent&&isSnapshot(n)?"Financial Lab · saved snapshot":(n.body || "").slice(0, 70),
+            meta: independent&&isDocument(n)?"Vault · document reference":independent&&isResearch(n)?"Research & Knowledge · saved record":independent&&isProject(n)?"Execution · project workspace":independent&&isDirection(n)?"Future Self · saved direction":independent&&isDecision(n)?"Decision Studio · saved version":independent&&isSystem(n)?"Personal systems · saved version":independent&&isExperiment(n)?"Identity & Income · saved experiment":independent&&isSnapshot(n)?"Financial Lab · saved snapshot":(n.body || "").slice(0, 70),
             area: byId[n.area_id],
-            to: independent&&isResearch(n)?"/research":independent&&isProject(n)?"/projects":independent&&isDirection(n)?"/future-self":independent&&isDecision(n)?"/decisions":independent&&isSystem(n)?"/systems":independent&&isExperiment(n)?"/income-lab":independent&&isSnapshot(n)?"/financial-lab":`/life-areas/${n.area_id || ""}`,
-            search: independent&&isResearch(n)?{record:n.id}:independent&&isProject(n)?{project:n.id}:independent&&isDirection(n)?{direction:n.id}:independent&&isDecision(n)?{decision:n.id}:independent&&isSystem(n)?{system:n.id}:independent&&isExperiment(n)?{experiment:n.id}:independent&&isSnapshot(n)?{snapshot:n.id}:undefined,
+            to: independent&&isResearch(n)?"/research":independent&&isProject(n)?"/projects":independent&&isDirection(n)?"/future-self":independent&&isDecision(n)?"/decisions":independent&&isSystem(n)?"/systems":independent&&isExperiment(n)?"/income-lab":independent&&isSnapshot(n)?"/financial-lab":independent?"/vault":`/life-areas/${n.area_id || ""}`,
+            search: independent&&isResearch(n)?{record:n.id}:independent&&isProject(n)?{project:n.id}:independent&&isDirection(n)?{direction:n.id}:independent&&isDecision(n)?{decision:n.id}:independent&&isSystem(n)?{system:n.id}:independent&&isExperiment(n)?{experiment:n.id}:independent&&isSnapshot(n)?{snapshot:n.id}:independent?{entity:"Note",record:n.id}:undefined,
           })
         );
     }

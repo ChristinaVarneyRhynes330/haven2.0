@@ -54,5 +54,5 @@ export function noteDestination(n){
  for(const [tag,to,key] of typed)if(tags.includes(tag))return {to,search:{[key]:n.id}};
  const parents=[["haven-project-parent:","/projects","project"],["haven-future-parent:","/future-self","direction"],["haven-decision-parent:","/decisions","decision"],["haven-system-parent:","/systems","system"],["haven-income-parent:","/income-lab","experiment"]];
  for(const [prefix,to,key] of parents){const tag=tags.find(t=>typeof t==="string"&&t.startsWith(prefix));if(tag){const id=tag.slice(prefix.length);if(/^[a-zA-Z0-9_-]{1,128}$/.test(id))return {to,search:{[key]:id}};}}
- return null;
+ return {to:"/vault",search:{entity:"Note",record:n.id}};
 }
