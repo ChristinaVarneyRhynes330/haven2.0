@@ -1,11 +1,16 @@
 import { useMemo } from "react";
 import { entityService } from "@/services/entity-service";
 import { useCollection } from "@/lib/data";
+import {useAuth} from "@/lib/AuthContext";
+import {withUserScope} from "@/services/entity-service";
+import {withReadDeadline} from "@/lib/read-reliability.js";
+import {saveLearningProgress} from "@/components/haven/learning-core.js";
 import { PROGRAM, PROGRAM_DAYS } from "@/lib/program";
 
 /** The user's own progress through the programme. */
 export function useProgram() {
-  const { items, loading, reload } = useCollection(
+  const {user}=useAuth();
+  const { items, loading, error, reload } = useCollection(
     "ProgramDay",
     { program_id: PROGRAM.id },
     { limit: 60 }
@@ -21,6 +26,7 @@ export function useProgram() {
   const next = PROGRAM_DAYS.find((day) => byDay.get(day.n)?.status !== "done") || null;
 
   const setDay = async (dayNumber, patch) => {
+    if(import.meta.env.VITE_HAVEN_INDEPENDENT==="true"){if(loading||error||!user?.id)throw Error("Progress unavailable.");const run=()=>withUserScope(user.id,s=>saveLearningProgress(s,"ProgramDay",{program_id:PROGRAM.id,day_number:Number(dayNumber)},patch,fn=>withReadDeadline(fn)));await (navigator.locks?.request?navigator.locks.request("haven-learning",{ifAvailable:true},held=>{if(!held)throw Error("Save in progress.");return run();}):run());await reload();return;}
     const existing = byDay.get(Number(dayNumber));
     if (existing?.id) {
       await entityService.update("ProgramDay", existing.id, patch);
@@ -40,6 +46,7 @@ export function useProgram() {
     total: PROGRAM_DAYS.length,
     next,
     loading,
+    error,
     reload,
     setDay,
   };

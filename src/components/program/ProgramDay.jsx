@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Clock, Plus, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -9,9 +9,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { PROGRAM, weekOf } from "@/lib/program";
 import { useProgram } from "@/lib/useProgram";
 import { cn } from "@/lib/utils";
+import { ReadAlong } from "@/components/haven/ReadAlong";
+import { programSegments,saveLearningAction } from "@/components/haven/learning-core.js";
+import { useAuth } from "@/lib/AuthContext";
+import { withUserScope } from "@/services/entity-service";
+const independent=import.meta.env.VITE_HAVEN_INDEPENDENT==="true";
 
 export function ProgramDayPage({ day }) {
-  const { recordFor, setDay } = useProgram();
+  const { recordFor, setDay, loading, error } = useProgram();
+  const {user}=useAuth();const lock=useRef(false);
   const record = recordFor(day.n);
   const week = weekOf(day.n);
   const [reflection, setReflection] = useState("");
@@ -30,20 +36,20 @@ export function ProgramDayPage({ day }) {
   };
 
   const saveReflection = async () => {
-    setBusy(true);
+    if(lock.current||loading||error)return;lock.current=true;setBusy(true);
     try {
       await setDay(day.n, {
         reflection,
         status: isDone ? "done" : "in_progress",
       });
       toast.success("Saved");
-    } finally {
-      setBusy(false);
+    } catch {toast.error("Save not confirmed. Try again.");} finally {
+      lock.current=false;setBusy(false);
     }
   };
 
   const toggleComplete = async () => {
-    setBusy(true);
+    if(lock.current||loading||error)return;lock.current=true;setBusy(true);
     try {
       if (isDone) {
         await setDay(day.n, { status: "not_started", completed_at: "" });
@@ -56,12 +62,13 @@ export function ProgramDayPage({ day }) {
         });
         toast.success(`Day ${day.n} complete`);
       }
-    } finally {
-      setBusy(false);
+    } catch {toast.error("Save not confirmed. Try again.");} finally {
+      lock.current=false;setBusy(false);
     }
   };
 
   const addToTasks = async () => {
+    if(independent){if(lock.current||!user?.id)return;lock.current=true;setBusy(true);try{const result=await withUserScope(user.id,s=>saveLearningAction(s,"program:"+day.n,day.activity.title,day.activity.text));toast.success(result.reused?"Existing action retained":"Action saved");}catch{toast.error("Action not confirmed. Check your tasks before retrying.");}finally{lock.current=false;setBusy(false);}return;}
     await entityService.create("Task", {
       title: day.activity.title,
       description: day.activity.text,
@@ -106,6 +113,7 @@ export function ProgramDayPage({ day }) {
         </div>
       </header>
 
+      {independent&&<ReadAlong key={day.n} segments={programSegments(day)}/>}
       <Surface className="border-l-2 border-l-area-plum/50 p-4">
         <p className="eyebrow">Purpose</p>
         <p className="mt-1 text-[15px] leading-relaxed">{day.purpose}</p>
@@ -183,6 +191,7 @@ export function ProgramDayPage({ day }) {
       </section>
 
       <section aria-label="Reflection" className="space-y-2">
+        {independent&&error&&<p role="alert" className="text-sm text-destructive">Progress could not load. Saving is disabled until the record can be checked.</p>}
         <label htmlFor="reflection" className="text-sm font-medium">
           Your reflection
         </label>
@@ -194,10 +203,10 @@ export function ProgramDayPage({ day }) {
           className="min-h-[120px] resize-y bg-card text-[15px] leading-relaxed"
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={saveReflection} disabled={busy} variant="outline" className="rounded-full">
+          <Button onClick={saveReflection} disabled={busy||loading||!!error} variant="outline" className="rounded-full">
             Save reflection
           </Button>
-          <Button onClick={toggleComplete} disabled={busy} className="rounded-full">
+          <Button onClick={toggleComplete} disabled={busy||loading||!!error} className="rounded-full">
             {isDone ? (
               <>
                 <RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
@@ -210,7 +219,7 @@ export function ProgramDayPage({ day }) {
               </>
             )}
           </Button>
-          <Button onClick={addToTasks} variant="ghost" className="rounded-full text-muted-foreground">
+          <Button onClick={addToTasks} disabled={busy||loading||!!error} variant="ghost" className="rounded-full text-muted-foreground">
             <Plus className="mr-1.5 h-4 w-4" aria-hidden="true" />
             Add to my tasks
           </Button>

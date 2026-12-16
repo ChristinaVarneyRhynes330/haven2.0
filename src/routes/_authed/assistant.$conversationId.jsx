@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute,redirect } from "@tanstack/react-router";
 import { entityService } from "@/services/entity-service";
 import { BackLink } from "@/components/shared/PageHeader";
 import { LoadingBlock, ErrorBlock } from "@/components/shared/States";
@@ -13,6 +13,7 @@ import { fmtDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/assistant/$conversationId")({
   head: () => ({ meta: [{ title: "Assistant · LifeOS" }] }),
+  beforeLoad:({params})=>{if(import.meta.env.VITE_HAVEN_INDEPENDENT==="true")throw redirect({to:"/vault",search:{entity:"Conversation",record:params.conversationId}});},
   component: ConversationPage,
 });
 

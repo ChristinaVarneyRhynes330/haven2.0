@@ -1,0 +1,32 @@
+import {useEffect,useRef,useState} from "react";
+import {Link} from "@tanstack/react-router";
+import {Button} from "@/components/ui/button";
+import {Textarea} from "@/components/ui/textarea";
+import {Input} from "@/components/ui/input";
+import {Surface} from "@/components/shared/Surface";
+import {ErrorBlock,LoadingBlock} from "@/components/shared/States";
+import {useAuth} from "@/lib/AuthContext";
+import {useCollection} from "@/lib/data";
+import {withUserScope} from "@/services/entity-service";
+import {withReadDeadline} from "@/lib/read-reliability.js";
+import {readingSegments,resumeIndex,saveLearningProgress,saveLearningAction} from "./learning-core.js";
+import {ReadAlong} from "./ReadAlong";
+const read=fn=>withReadDeadline(fn);
+async function scoped(owner,work){if(!owner)throw Error("Sign in first.");const run=()=>withUserScope(owner,work);return navigator.locks?.request?navigator.locks.request("haven-learning",{ifAvailable:true},held=>{if(!held)throw Error("Another save is running.");return run();}):run();}
+export function IndependentLesson({lesson}){
+ const {user}=useAuth(),query={lesson_id:lesson.id},progress=useCollection("LessonProgress",query,{limit:2});
+ const [hydrated,setHydrated]=useState(false),[index,setIndex]=useState(0),[reflection,setReflection]=useState(""),[revealed,setRevealed]=useState(false),[answer,setAnswer]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[finished,setFinished]=useState(false),[action,setAction]=useState(""),[result,setResult]=useState(null);
+ const lock=useRef(false);
+ useEffect(()=>{if(!hydrated&&!progress.loading&&!progress.error&&progress.items.length<=1){const r=progress.items[0];setIndex(resumeIndex(r,lesson.steps.length));setReflection(r?.reflection||"");setHydrated(true);}},[hydrated,progress.loading,progress.error,progress.items,lesson.steps.length]);
+ if(!hydrated&&progress.loading)return <LoadingBlock/>;
+ if(progress.error)return <ErrorBlock message="Your existing lesson progress could not be loaded. No new progress will be created." onRetry={progress.reload}/>;
+ if(progress.items.length>1)return <ErrorBlock message="Multiple progress records require review. Your existing records are preserved."/>;
+ if(!hydrated)return <LoadingBlock/>;
+ const step=lesson.steps[index],last=index===lesson.steps.length-1,completed=progress.items[0]?.status==="done";
+ async function persist(next,finish=false){if(lock.current||!user?.id)return;lock.current=true;setBusy(true);setError("");setNotice("");try{await scoped(user.id,s=>saveLearningProgress(s,"LessonProgress",query,{step_index:finish?lesson.steps.length:next,reflection,status:finish?"done":"in_progress",...(finish?{completed_at:new Date().toISOString()}: {})},read));if(finish)setFinished(true);else if(next!==index){setIndex(next);setRevealed(false);setAnswer(null);}setNotice("Saved.");await progress.reload();}catch{setError("Save not confirmed. Your current reading position and reflection remain here. Retry before leaving.");}finally{lock.current=false;setBusy(false);}}
+ async function add(){if(lock.current||!user?.id||!action.trim())return;lock.current=true;setBusy(true);setError("");try{setResult(await scoped(user.id,s=>saveLearningAction(s,"lesson:"+lesson.id,action,reflection,read)));}catch{setError("Action not confirmed. Check your actions and retry.");}finally{lock.current=false;setBusy(false);}}
+ return <div className="mx-auto max-w-3xl space-y-4"><Link className="underline text-sm" to="/learn">Learning studio</Link><h1 className="font-display text-3xl">{lesson.title}</h1><p className="text-sm">{lesson.promise}</p>{completed&&<p className="text-sm">Previously completed. Re-reading does not erase completion.</p>}
+ {finished?<Surface className="p-4 space-y-3"><h2 className="font-display text-xl">Reflection and application</h2><p>Completion is recorded, not scored. You can repeat or leave.</p><Button variant="outline" onClick={()=>{setIndex(0);setFinished(false);setAnswer(null);setRevealed(false);}}>Read again</Button></Surface>:<Surface className="space-y-3 p-4"><p className="text-sm">Section {index+1} of {lesson.steps.length}</p><ReadAlong key={lesson.id+":"+index+":"+revealed+":"+answer} segments={readingSegments(step,{revealed,answer})}/>{step.kind==="reveal"&&!revealed&&<Button variant="outline" onClick={()=>setRevealed(true)}>Reveal explanation</Button>}{step.kind==="check"&&<div className="space-y-2"><p className="text-sm">Optional retrieval practice · no score</p>{step.options.map((o,i)=><Button key={i} className="w-full whitespace-normal h-auto text-left justify-start" variant={answer===i?"default":"outline"} onClick={()=>setAnswer(i)} aria-pressed={answer===i}>{o}</Button>)}</div>}{step.kind==="reflect"&&<label className="block text-sm">Optional reflection<Textarea rows={4} value={reflection} disabled={busy} maxLength={6000} onChange={e=>setReflection(e.target.value)}/></label>}<div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy||index===0} onClick={()=>persist(index-1)}>Back</Button><Button variant="outline" disabled={busy} onClick={()=>persist(index)}>Save my place</Button><Button disabled={busy} onClick={()=>persist(last?index:index+1,last)}>{busy?"Saving…":last?"Mark complete":"Continue"}</Button></div></Surface>}
+ {error&&<p role="alert" className="text-destructive text-sm">{error}</p>}{notice&&<p role="status" className="text-sm">{notice}</p>}
+ <Surface className="space-y-3 p-4"><h2 className="font-display text-xl">Connect learning to real life</h2><p className="text-sm">Choose an optional action in your own words, or connect what you learned to research. No task is created by reading or completing a lesson.</p>{result?<p role="status">{result.reused?"Existing action: ":"Saved action: "}{result.record.title}</p>:<><label className="block text-sm">One action<Input value={action} maxLength={160} disabled={busy} onChange={e=>setAction(e.target.value)}/></label><Button disabled={busy||!action.trim()} onClick={add}>Confirm and save action</Button></>}<div className="flex flex-wrap gap-2"><Button variant="outline" asChild><Link to="/research">Research &amp; knowledge</Link></Button>{lesson.programDay&&<Button variant="outline" asChild><Link to="/program/$day" params={{day:String(lesson.programDay)}}>Related program day</Link></Button>}<Button variant="outline" asChild><Link to="/execution">Execution</Link></Button></div></Surface></div>;
+}

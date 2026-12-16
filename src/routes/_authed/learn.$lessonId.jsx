@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { IndependentLesson } from "@/components/haven/IndependentLesson";
 import { LessonPlayer } from "@/components/learn/LessonPlayer";
 import { lessonById } from "@/lib/lessons";
 
@@ -14,5 +15,5 @@ function LessonRoute() {
   const { lessonId } = Route.useParams();
   const lesson = lessonById(lessonId);
   if (!lesson) throw notFound();
-  return <LessonPlayer lesson={lesson} />;
+  return import.meta.env.VITE_HAVEN_INDEPENDENT==="true"?<IndependentLesson key={lesson.id} lesson={lesson}/>:<LessonPlayer key={lesson.id} lesson={lesson} />;
 }

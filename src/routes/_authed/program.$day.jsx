@@ -14,5 +14,5 @@ function DayRoute() {
   const { day } = Route.useParams();
   const entry = dayByNumber(day);
   if (!entry) throw notFound();
-  return <ProgramDayPage day={entry} />;
+  return <ProgramDayPage key={entry.n} day={entry} />;
 }

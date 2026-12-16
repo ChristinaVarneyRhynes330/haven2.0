@@ -73,7 +73,7 @@ export function HavenShell({children}){
         <div className="haven-rail-title"><p className="haven-kicker">Your workspace</p><h2>Daily life</h2></div>
         <nav aria-label="Daily workspace tools">{tools.map(t=><Link key={t.to} to={t.to} className="haven-tool-link" activeProps={{"aria-current":"page",className:"haven-tool-link is-active"}}><t.icon size={18} strokeWidth={1.5} aria-hidden="true"/><span>{t.label}</span></Link>)}</nav>
         <div className="haven-rail-divider"/>
-        <Link className="haven-tool-link" to="/assistant"><Sparkles size={18} aria-hidden="true"/><span>Genius <small>AI offline in pilot</small></span></Link>
+        <Link className="haven-tool-link" to="/assistant"><Sparkles size={18} aria-hidden="true"/><span>Genius <small>Manual planning · AI off</small></span></Link>
         <Link className="haven-tool-link" to="/settings"><Settings size={18} aria-hidden="true"/> Account & privacy</Link>
         <Link className="haven-tool-link" to="/more"><CircleHelp size={18} aria-hidden="true"/> All tools</Link>
         <div className="haven-rail-note"><span>✧</span><p>Develop at your own pace.</p></div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GeniusEditor } from "@/components/haven/GeniusEditor";
 import { createFileRoute, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { MessagesSquare, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -20,8 +21,10 @@ const STARTERS = [
 
 export const Route = createFileRoute("/_authed/assistant")({
   head: () => ({ meta: [{ title: "Assistant · LifeOS" }] }),
-  component: AssistantPage,
+  component: import.meta.env.VITE_HAVEN_INDEPENDENT==="true"?IndependentAssistant:AssistantPage,
 });
+
+function IndependentAssistant(){const match=useMatchRoute();return match({to:"/assistant/$conversationId"})?<Outlet/>:<GeniusEditor/>;}
 
 function AssistantPage() {
   const navigate = useNavigate();
