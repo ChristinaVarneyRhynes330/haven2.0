@@ -54,7 +54,7 @@ export function HavenShell({children}){
     root.dataset.havenText=larger?"large":"normal";
     return ()=>{delete root.dataset.havenMotion;delete root.dataset.havenContrast;delete root.dataset.havenText;};
   },[reduced,high,larger]);
-  function showPortal(){setRoom(environmentForPath(pathname));setPortal(true);setMobile(false);setOpen(false);}
+  function showPortal(){setRoom(environmentForPath(pathname));setPortal(true);setMobile(false);setOpen(false);requestAnimationFrame(()=>document.querySelector(".haven-spatial-stage")?.focus({preventScroll:true}));}
   function enterRoom(i){setPortal(false);setRoom(i);const to=ENVIRONMENTS[i].to;if(pathname!==to){entering.current=true;navigate({to});}else requestAnimationFrame(()=>mainRef.current?.focus({preventScroll:true}));}
   const patch=(value)=>setView(v=>normalizeView({...v,...value}));
   const attributes={"data-density":view.density,"data-contrast":high?"high":"rich","data-plain":view.plain?"true":"false","data-focus":view.focus?"true":"false"};
@@ -64,7 +64,7 @@ export function HavenShell({children}){
     <a className="sr-only-focusable fixed top-2 left-2 z-50 haven-button" href="#main" onClick={()=>setPortal(false)}>Skip to content</a>
     <header className="haven-header">
       <Link to="/" onClick={()=>{setPortal(pathname==="/");setRoom(1);}} className="haven-brand" aria-label="HAVEN Headquarters"><span className="haven-brand-emblem" aria-hidden="true">✧</span><span><strong>H A V E N</strong><small>THE ART &amp; SCIENCE OF LIVING</small></span></Link>
-      <nav aria-label="Main environments" className="haven-nav">{places.map(p=><Link key={p.to} to={p.to} onClick={()=>setPortal(false)} activeOptions={{exact:!!p.exact}} activeProps={{"aria-current":"page",className:"haven-nav-link is-active"}} className="haven-nav-link"><p.icon size={18} strokeWidth={1.6} aria-hidden="true"/><span>{p.label}</span></Link>)}</nav>
+      <nav aria-label="Main environments" className="haven-nav">{portal?ENVIRONMENTS.map((p,i)=><button key={p.to} type="button" aria-pressed={room===i} onClick={()=>setRoom(i)} className={"haven-nav-link "+(room===i?"is-active":"")}><span>{p.label}</span></button>):places.map(p=><Link key={p.to} to={p.to} onClick={()=>setPortal(false)} activeOptions={{exact:!!p.exact}} activeProps={{"aria-current":"page",className:"haven-nav-link is-active"}} className="haven-nav-link"><p.icon size={18} strokeWidth={1.6} aria-hidden="true"/><span>{p.label}</span></Link>)}</nav>
       <div className="haven-header-tools">
         {!portal&&<button className="haven-spatial-return" type="button" onClick={showPortal}>Environments <span aria-hidden="true">✧</span></button>}
         <Link className="haven-icon-button" to="/search" aria-label="Search your records" title="Search"><Search size={19}/></Link>

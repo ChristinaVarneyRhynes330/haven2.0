@@ -822,3 +822,8 @@ html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([
 html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-atlas-panel{
  background-image:radial-gradient(ellipse at center,#244e45a8 0,transparent 50%),linear-gradient(140deg,#0b252dbf,#101f2dc7 85%),url("/art/haven-spatial-art.webp");
 }
+
+/* Portal header selects a scene; expanded header links still navigate. */
+.haven-experience[data-spatial="portal"] .haven-nav button {cursor:pointer;font:inherit;white-space:nowrap;min-height:44px;}
+.haven-experience[data-spatial="portal"][data-contrast="high"] .haven-header,.haven-experience[data-spatial="portal"][data-contrast="high"] .haven-nav {background:#101820;color:white;border-color:white;}
+.haven-experience[data-spatial="portal"] .haven-view-panel {position:relative;z-index:6;}
