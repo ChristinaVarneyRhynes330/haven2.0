@@ -1,5 +1,5 @@
 import test from "node:test";
-import { parseBearer, verifyRequestIdentity, createSupabaseSessionService } from "../src/services/supabase-auth.js";
+import { verifyRequestIdentity, createSupabaseSessionService } from "../src/services/supabase-auth.js";
 
 function check(condition,message) {if(!condition)throw new Error(message);}
 
