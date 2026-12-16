@@ -960,3 +960,7 @@ html[data-haven-motion="reduced"] .haven-scene-flow *{animation:none!important;t
  html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]) :is(.haven-material,.haven-surface,.haven-page-heading,.haven-editorial-header,.haven-reading-pane,.haven-scene-caption,.haven-scene-escape,.haven-toolrail,.haven-header){background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none;backdrop-filter:none}
  html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow) :is(.haven-material,.haven-surface,.haven-editorial-header,.haven-page-heading,.haven-reading-pane)::before{display:none}
 }
+
+/* Overscan the original art so room positioning has space to shift even on 16:9 displays. */
+@media(min-width:851px) and (min-aspect-ratio:16/9){html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]){background-size:cover,115% auto,cover}}
+@media(min-width:851px) and (max-aspect-ratio:16/9){html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]){background-size:cover,auto 115%,cover}}

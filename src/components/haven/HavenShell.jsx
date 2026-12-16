@@ -5,7 +5,7 @@ import { Compass, BookOpen, Layers, Sparkles, Sun, Moon, Settings, Search, Menu,
 import { useProfile } from "@/lib/data";
 import { DEFAULT_VIEW, normalizeView } from "./view-preferences.js";
 import { SpatialPortal } from "./SpatialPortal";
-import { ENVIRONMENTS,environmentForPath } from "./spatial-navigation.js";
+import { ENVIRONMENTS,environmentForPath,entryRoute } from "./spatial-navigation.js";
 
 const places=[{to:"/",label:"Headquarters",icon:Compass,exact:true},{to:"/academy",label:"Academy",icon:BookOpen},{to:"/execution",label:"Execution",icon:Layers}];
 const tools=[{to:"/workspace",label:"Daily workspace",icon:Compass},{to:"/today",label:"Today",icon:CalendarDays},{to:"/projects",label:"Projects",icon:Layers},{to:"/research",label:"Research",icon:BookOpen},{to:"/vault",label:"Digital Life Vault",icon:LockKeyhole},{to:"/financial-lab",label:"Financial Lab",icon:Wallet},{to:"/income-lab",label:"Identity & Income",icon:Fingerprint},{to:"/systems",label:"Personal systems",icon:Brain},{to:"/future-self",label:"Future Self",icon:Compass},{to:"/decisions",label:"Decisions",icon:Compass},{to:"/tasks",label:"Actions",icon:ListChecks},{to:"/brain-dump",label:"Clear my mind",icon:NotebookPen},{to:"/review",label:"Weekly review",icon:ChartNoAxesCombined},{to:"/life-areas",label:"My life areas",icon:Layers}];
@@ -57,13 +57,13 @@ export function HavenShell({children}){
     return ()=>{delete root.dataset.havenMotion;delete root.dataset.havenContrast;delete root.dataset.havenText;};
   },[reduced,high,larger]);
   function showPortal(){setRoom(environmentForPath(pathname));setPortal(true);setMobile(false);setOpen(false);requestAnimationFrame(()=>document.querySelector(".haven-spatial-stage")?.focus({preventScroll:true}));}
-  function enterRoom(i){setPortal(false);setRoom(i);const to=ENVIRONMENTS[i].to;if(pathname!==to){entering.current=true;navigate({to});}else requestAnimationFrame(()=>mainRef.current?.focus({preventScroll:true}));}
+  function enterRoom(i){setPortal(false);setRoom(i);const to=entryRoute(pathname,i);if(pathname!==to){entering.current=true;navigate({to});}else requestAnimationFrame(()=>mainRef.current?.focus({preventScroll:true}));}
   const patch=(value)=>setView(v=>normalizeView({...v,...value}));
   const attributes={"data-density":view.density,"data-contrast":high?"high":"rich","data-plain":view.plain?"true":"false","data-focus":view.focus?"true":"false"};
   if(pathname==="/onboarding")return <div className="haven-onboarding-shell haven-scene-flow" data-scene="1" {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main">{children}</main></div>;
   if(studio||immersive)return <div className="haven-legacy-flow haven-scene-flow" data-scene={environment} {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><div className="haven-scene-escape"><Link to={studio?"/academy":"/execution"} className="haven-scene-back"><span aria-hidden="true">←</span> {studio?"Academy":"Execution"}</Link><span>HAVEN · {studio?"Learning sanctuary":"Focused workspace"}</span></div><main id="main" className={immersive?"mx-auto max-w-3xl px-4 py-6 sm:px-6":""}>{children}</main><Link className="haven-return" to={studio?"/academy":"/execution"}>Return to {studio?"Academy":"Execution"}</Link></div>;
   return <div className="haven-shell haven-experience" data-spatial={portal?"portal":"workspace"} data-room={room} data-scene={environment} data-tools-open={mobile?"true":"false"} data-environment={pathname==="/academy"?"academy":pathname==="/execution"?"execution":pathname==="/"?"hq":"department"} {...attributes}>
-    <a className="sr-only-focusable fixed top-2 left-2 z-50 haven-button" href="#main" onClick={()=>setPortal(false)}>Skip to content</a>
+    <a className="sr-only-focusable fixed top-2 left-2 z-50 haven-button" href="#main" onClick={e=>{if(portal){e.preventDefault();setPortal(false);requestAnimationFrame(()=>mainRef.current?.focus());}}}>Skip to content</a>
     <header className="haven-header">
       <Link to="/" onClick={()=>{setPortal(pathname==="/");setRoom(1);}} className="haven-brand" aria-label="HAVEN Headquarters"><span className="haven-brand-emblem" aria-hidden="true">✧</span><span><strong>H A V E N</strong><small>THE ART &amp; SCIENCE OF LIVING</small></span></Link>
       <nav aria-label="Main environments" className="haven-nav">{portal?ENVIRONMENTS.map((p,i)=><button key={p.to} type="button" aria-pressed={room===i} onClick={()=>setRoom(i)} className={"haven-nav-link "+(room===i?"is-active":"")}><span>{p.label}</span></button>):places.map(p=><Link key={p.to} to={p.to} onClick={()=>setPortal(false)} activeOptions={{exact:!!p.exact}} activeProps={{"aria-current":"page",className:"haven-nav-link is-active"}} className="haven-nav-link"><p.icon size={18} strokeWidth={1.6} aria-hidden="true"/><span>{p.label}</span></Link>)}</nav>

@@ -20,3 +20,6 @@ export function finishSwipe(active,dx,width,cancelled=false){
  if(cancelled||Math.abs(dx)<Math.max(45,Math.min(100,width*.12)))return active;
  return wrapRoom(active+(dx<0?1:-1));
 }
+
+// Selecting the current room closes the portal without replacing the mounted route.
+export function entryRoute(path,room){return environmentForPath(path)===room?path:ENVIRONMENTS[room].to;}
