@@ -611,3 +611,136 @@ html[data-haven="independent"].dark .haven-experience:not([data-contrast="high"]
   .haven-experience .haven-atlas-panel *,.haven-experience .haven-context-primary * {color:CanvasText}
   .haven-experience button[aria-pressed="true"],.haven-experience a[aria-current="page"] {outline:2px solid Highlight}
 }
+
+/* Cinematic material pass — original, local artwork; all UI remains live.
+   Text-bearing surfaces use a contrast scrim even without backdrop-filter. */
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) {
+  --haven-reflection: #fff5d9;
+  --haven-glass-edge: #b99b6e;
+  --haven-glass-depth: 0 14px 32px #1a242b35, inset 0 1px 0 #ffffffbe, inset 1px 0 0 #ffffff60;
+  background-image:linear-gradient(110deg,rgba(239,228,210,.93),rgba(239,228,210,.68) 45%,rgba(209,194,172,.40)),url("/art/haven-study.webp");
+  background-position:center top;
+  background-size:cover;
+  background-attachment:fixed;
+}
+html[data-haven="independent"].dark .haven-experience:not([data-contrast="high"]) {
+  --haven-reflection:#f5dfb4;--haven-glass-edge:#bda37a;
+  --haven-glass-depth:0 14px 36px #010a12a0,inset 0 1px 0 #fff1cf8c,inset 1px 0 0 #b5e5db48,inset 0 -1px 0 #e3ba7c5c;
+  background-image:linear-gradient(115deg,rgba(4,20,27,.89),rgba(7,29,33,.60) 50%,rgba(10,25,35,.36)),url("/art/haven-study.webp");
+  background-position:center top;
+  background-size:cover;
+  background-attachment:fixed;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-header {
+  margin:12px auto 0;width:calc(100% - 24px);border:1px solid var(--haven-glass-edge);border-radius:24px;
+  background:linear-gradient(145deg,#fff9e9dd,#f4e9d6b3);
+  box-shadow:var(--haven-glass-depth);backdrop-filter:blur(22px) saturate(150%);
+}
+html[data-haven="independent"].dark .haven-experience:not([data-contrast="high"]) .haven-header {
+  background:linear-gradient(145deg,#142f36dc,#081c24a6);
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-nav {
+  border-color:var(--haven-glass-edge);background:rgba(255,250,240,.46);box-shadow:inset 0 1px 3px #fff8;
+}
+html[data-haven="independent"].dark .haven-experience:not([data-contrast="high"]) .haven-nav {background:rgba(5,22,27,.48)}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-nav-link.is-active,
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-composition-control button[aria-pressed="true"] {
+  color:#2c2117;background:linear-gradient(150deg,#fff2d3,#cfb27c 65%,#b69360);border:1px solid #f6d8a3;
+  box-shadow:inset 0 1px 1px #fff,0 0 15px #dcb67b58,0 3px 8px #191b2040;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-toolrail {
+  background:linear-gradient(150deg,rgba(255,250,240,.86),rgba(239,228,210,.73));
+  border-color:var(--haven-glass-edge);box-shadow:var(--haven-glass-depth);backdrop-filter:blur(18px) saturate(130%);
+}
+html[data-haven="independent"].dark .haven-experience:not([data-contrast="high"]) .haven-toolrail {
+  background:linear-gradient(150deg,rgba(12,35,41,.91),rgba(7,23,29,.76));
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-tool-link.is-active {
+  box-shadow:inset 0 1px 0 #f7e8c98c,0 0 10px #dbad6b30;outline:1px solid var(--haven-glass-edge);
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-hq-header {
+  position:relative;isolation:isolate;overflow:hidden;min-height:210px;padding:25px clamp(20px,3vw,40px);
+  border:1px solid var(--haven-glass-edge);border-radius:24px;color:#fff2db;
+  background:linear-gradient(90deg,rgba(3,19,25,.98) 0%,rgba(7,26,31,.86) 40%,rgba(7,26,31,.26) 78%,rgba(7,26,31,.30)),url("/art/haven-study.webp") right 48%/cover no-repeat,#0c2537;
+  box-shadow:0 18px 42px #04181f50,inset 0 1px 0 #fff0c890;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-hq-header h1 {color:#fff0d4;text-shadow:0 2px 16px #020d12;font-size:clamp(34px,4vw,54px);line-height:1.04}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-hq-header .haven-kicker {color:#f6dcb2}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-hq-header p:not(.haven-kicker) {color:#f5eee3;max-width:480px;text-shadow:0 1px 7px #00151b}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-hq-header>div {max-width:min(100%,610px)}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-hq-header .haven-button {
+  background:#102c33ed;border-color:#e5c18d;color:#fff2dc;box-shadow:inset 0 1px 0 #fff1c96e,0 0 14px #deb8793b;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-atlas-panel {
+  background:radial-gradient(ellipse at center,#244e45a8 0,transparent 50%),linear-gradient(140deg,#0b252dbf,#101f2dc7 85%),url("/art/haven-study.webp") 72% 47%/cover no-repeat,#102b35;
+  border:1px solid #d0b587;box-shadow:var(--haven-glass-depth),0 0 20px #d5b38424;
+  backdrop-filter:blur(9px) saturate(125%);
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-atlas-selection {background:#071d26ed}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-atlas-core {
+  border:2px solid #f7d799;background:radial-gradient(circle at 32% 22%,#fff1c280 0,transparent 31%),radial-gradient(circle at 50% 50%,#7b6c48,#254d49 45%,#0c2537 80%);
+  color:#fff2d5;box-shadow:inset 0 1px 8px #fff0c8a8,0 0 20px #f2c47780,0 0 52px #7ccead4a,0 12px 22px #010e18b0;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-node-gem {
+  background:radial-gradient(circle at 29% 16%,#fff9e8b8,transparent 35%),linear-gradient(145deg,var(--node-tone),#102f38 72%);
+  box-shadow:inset 0 1px 4px #ffffffa0,inset 0 -1px 3px #c2ae7e85,0 5px 14px #071720c0;
+  border-color:#e3d3b7;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-atlas-node[aria-pressed="true"] .haven-node-gem,
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-atlas-node:hover .haven-node-gem {
+  border-color:#fff1d2;box-shadow:inset 0 1px 5px #fff,0 0 22px var(--node-tone),0 0 10px #f5cc8c;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-node-label {
+  background:linear-gradient(145deg,#15343ded,#071d29f0);border:1px solid #e5c58c45;color:#fff5e8;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-context-panel,
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-surface {
+  background:linear-gradient(140deg,#fffaf0df,#f4e9d6bc);border-color:var(--haven-glass-edge);
+  box-shadow:var(--haven-glass-depth);backdrop-filter:blur(16px) saturate(130%);
+}
+html[data-haven="independent"].dark .haven-experience:not([data-contrast="high"]) .haven-context-panel,
+html[data-haven="independent"].dark .haven-experience:not([data-contrast="high"]) .haven-surface {
+  background:linear-gradient(140deg,rgba(25,56,59,.86),rgba(9,26,36,.88));color:#f7eee0;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-context-primary {
+  color:#fff2dc;background:linear-gradient(135deg,#173e3bf0,#0a2633e8);border-color:#d5bb91;
+}
+html[data-haven="independent"].dark .haven-experience:not([data-contrast="high"]) .haven-context-primary {
+  background:linear-gradient(135deg,#28524be0,#0b2632d9);color:#fff2dc;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-context-primary .haven-kicker,
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-context-primary p:not(.haven-kicker),
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-context-primary .haven-inline {color:#f5eee1}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-composition-control {
+  padding:10px 12px;border-radius:14px;background:var(--haven-glass);border:1px solid var(--haven-glass-edge);
+  box-shadow:inset 0 1px 0 #ffffff50;backdrop-filter:blur(12px);
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-main>.space-y-6,
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-main>.space-y-5 {
+  padding:clamp(12px,2vw,24px);border:1px solid var(--haven-line);border-radius:24px;background:var(--haven-glass);
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-page-heading {
+  padding:22px 28px;border-radius:20px;background:var(--haven-glass);border:1px solid var(--haven-glass-edge);
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-section-heading {
+  padding:12px 16px;background:var(--haven-glass);border-radius:14px;
+}
+html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-quiet {
+  background:var(--haven-glass);padding:16px;border-radius:15px;border:1px solid var(--haven-line);
+}
+@media(max-width:850px) {
+  html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) {background-attachment:scroll;background-size:auto 720px,auto 720px;background-repeat:no-repeat;background-color:#e8dfcf}
+  html[data-haven="independent"].dark .haven-experience:not([data-contrast="high"]) {background-color:#0c2537}
+  html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-hq-header {min-height:180px;background-position:right center}
+}
+@media(max-width:600px) {
+  html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-hq-header {background-image:linear-gradient(90deg,#071c24ed,#071c2494),url("/art/haven-study.webp");padding:20px}
+  html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-hq-header h1 {font-size:clamp(32px,8vw,42px)}
+}
+@media(forced-colors:active) {
+  html[data-haven="independent"] .haven-experience:not([data-contrast="high"]),
+  html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-hq-header,
+  html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-atlas-panel,
+  html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-node-gem,
+  html[data-haven="independent"] .haven-experience:not([data-contrast="high"]) .haven-node-label {background-image:none;box-shadow:none;backdrop-filter:none}
+}
