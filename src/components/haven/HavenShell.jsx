@@ -7,6 +7,11 @@ import { DEFAULT_VIEW, normalizeView } from "./view-preferences.js";
 
 const places=[{to:"/",label:"Headquarters",icon:Compass,exact:true},{to:"/academy",label:"Academy",icon:BookOpen},{to:"/execution",label:"Execution",icon:Layers}];
 const tools=[{to:"/workspace",label:"Daily workspace",icon:Compass},{to:"/today",label:"Today",icon:CalendarDays},{to:"/projects",label:"Projects",icon:Layers},{to:"/research",label:"Research",icon:BookOpen},{to:"/vault",label:"Digital Life Vault",icon:LockKeyhole},{to:"/financial-lab",label:"Financial Lab",icon:Wallet},{to:"/income-lab",label:"Identity & Income",icon:Fingerprint},{to:"/systems",label:"Personal systems",icon:Brain},{to:"/future-self",label:"Future Self",icon:Compass},{to:"/decisions",label:"Decisions",icon:Compass},{to:"/tasks",label:"Actions",icon:ListChecks},{to:"/brain-dump",label:"Clear my mind",icon:NotebookPen},{to:"/review",label:"Weekly review",icon:ChartNoAxesCombined},{to:"/life-areas",label:"My life areas",icon:Layers}];
+const groups=[
+  {label:"Daily rhythm",routes:["/workspace","/today","/tasks","/brain-dump","/review"]},
+  {label:"Build & understand",routes:["/projects","/research","/future-self","/decisions"]},
+  {label:"Life infrastructure",routes:["/financial-lab","/income-lab","/systems","/life-areas","/vault"]}
+];
 const KEY="haven:view-preferences:v1";
 
 export function HavenShell({children}){
@@ -45,7 +50,7 @@ export function HavenShell({children}){
   const attributes={"data-density":view.density,"data-contrast":high?"high":"rich","data-plain":view.plain?"true":"false","data-focus":view.focus?"true":"false"};
   if(pathname==="/onboarding")return <div className="haven-onboarding-shell" {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main">{children}</main></div>;
   if(studio||immersive)return <div className="haven-legacy-flow" {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main" className={immersive?"mx-auto max-w-3xl px-4 py-6 sm:px-6":""}>{children}</main><Link className="haven-return" to={studio?"/academy":"/execution"}>Return to {studio?"Academy":"Execution"}</Link></div>;
-  return <div className="haven-shell haven-experience" {...attributes}>
+  return <div className="haven-shell haven-experience" data-environment={pathname==="/academy"?"academy":pathname==="/execution"?"execution":pathname==="/"?"hq":"department"} {...attributes}>
     <a className="sr-only-focusable fixed top-2 left-2 z-50 haven-button" href="#main">Skip to content</a>
     <header className="haven-header">
       <Link to="/" className="haven-brand" aria-label="HAVEN Headquarters"><span className="haven-brand-emblem" aria-hidden="true">✧</span><span><strong>H A V E N</strong><small>THE ART &amp; SCIENCE OF LIVING</small></span></Link>
@@ -71,7 +76,7 @@ export function HavenShell({children}){
     <div className="haven-workbench">
       <aside className={"haven-toolrail "+(mobile?"is-open":"")} id="haven-tools">
         <div className="haven-rail-title"><p className="haven-kicker">Your workspace</p><h2>Daily life</h2></div>
-        <nav aria-label="Daily workspace tools">{tools.map(t=><Link key={t.to} to={t.to} className="haven-tool-link" activeProps={{"aria-current":"page",className:"haven-tool-link is-active"}}><t.icon size={18} strokeWidth={1.5} aria-hidden="true"/><span>{t.label}</span></Link>)}</nav>
+        <nav aria-label="Daily workspace tools">{groups.map(g=><div className="haven-tool-group" key={g.label}><h3>{g.label}</h3>{g.routes.map(route=>{const t=tools.find(x=>x.to===route);return <Link key={t.to} to={t.to} className="haven-tool-link" activeProps={{"aria-current":"page",className:"haven-tool-link is-active"}}><t.icon size={18} strokeWidth={1.5} aria-hidden="true"/><span>{t.label}</span></Link>;})}</div>)}</nav>
         <div className="haven-rail-divider"/>
         <Link className="haven-tool-link" to="/assistant"><Sparkles size={18} aria-hidden="true"/><span>Genius <small>Manual planning · AI off</small></span></Link>
         <Link className="haven-tool-link" to="/settings"><Settings size={18} aria-hidden="true"/> Account & privacy</Link>
