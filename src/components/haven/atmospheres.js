@@ -29,3 +29,45 @@ export function artworkForSelection(id,images){
   }
   return {id:DEFAULT_ATMOSPHERE,path:null};
 }
+
+export const ROOM_SCENES=Object.freeze(["academy","headquarters","execution"]);
+export const SCENE_DEFAULTS=Object.freeze({
+  academy:"metamorphosis",headquarters:DEFAULT_ATMOSPHERE,execution:"untamed-sovereignty",
+  study:"becoming",reflection:"duality"
+});
+export const SCENE_LABELS=Object.freeze({academy:"Academy",headquarters:"Headquarters",execution:"Execution",study:"Learning",reflection:"Reflection"});
+const inRoutes=(path,paths)=>paths.some(p=>path===p||path.startsWith(p+"/"));
+export function sceneKeyForPath(path,room,portal=false){
+  const roomKey=ROOM_SCENES[room]||"headquarters";
+  if(portal)return roomKey;
+  if(inRoutes(path,["/learn","/program","/onboarding","/focus"]))return "study";
+  if(inRoutes(path,["/review","/future-self","/decisions","/morning","/evening","/brain-dump"]))return "reflection";
+  return roomKey;
+}
+export function normalizeSceneArt(value,legacy){
+  const result={};
+  if(value&&typeof value==="object"){
+    for(const key of Object.keys(SCENE_DEFAULTS)){
+      if(ATMOSPHERES.some(a=>a.id===value[key]))result[key]=value[key];
+    }
+  }else if(legacy!==DEFAULT_ATMOSPHERE&&ATMOSPHERES.some(a=>a.id===legacy)){
+    // Retain a deliberate choice from the former global preference in Headquarters.
+    result.headquarters=legacy;
+  }
+  return result;
+}
+export function selectedForScene(key,overrides){
+  const safeKey=Object.hasOwn(SCENE_DEFAULTS,key)?key:"headquarters";
+  const value=overrides?.[safeKey];
+  return ATMOSPHERES.some(a=>a.id===value)?value:SCENE_DEFAULTS[safeKey];
+}
+export function artTitle(id){
+  return ATMOSPHERES.find(a=>a.id===id)?.title||ATMOSPHERES[0].title;
+}
+
+export function artworkForPane(id,images){
+  const chosen=ATMOSPHERES.find(art=>art.id===normalizeAtmosphere(id));
+  const state=images?.[chosen.id];
+  const ready=state?.status==="ready"&&chosen.paths.includes(state.path);
+  return {id:chosen.id,path:ready?state.path:null,status:ready?"ready":state?.status==="missing"?"missing":"loading"};
+}
