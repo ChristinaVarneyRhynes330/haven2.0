@@ -761,7 +761,7 @@ html[data-haven="independent"] .haven-experience[data-spatial="portal"]:not([dat
 .haven-experience[data-spatial="portal"] .haven-icon-button,.haven-experience[data-spatial="portal"] .haven-nav-link:not(.is-active){color:#fff3e4}
 .haven-spatial{position:relative;z-index:1;min-height:calc(100svh - 110px);display:flex;flex-direction:column;padding:clamp(12px,2.6vw,40px);gap:16px;isolation:isolate;color:#fff3e4}
 .haven-spatial-world{position:fixed;z-index:-1;inset:0;pointer-events:none;
- background:linear-gradient(180deg,#0b1c2b76,transparent 25%,#10202d20 55%,#0b1627b8),url("/art/haven-spatial-art.webp") 50% center/cover no-repeat,linear-gradient(145deg,#315968,#72536e 50%,#16263e);
+ background:linear-gradient(180deg,#0b1c2b76,transparent 25%,#10202d20 55%,#0b1627b8),var(--haven-art,url("/art/haven-spatial-art.webp")) 50% center/cover no-repeat,linear-gradient(145deg,#315968,#72536e 50%,#16263e);
  transition:background-position 1s cubic-bezier(.2,.7,.2,1)}
 .haven-spatial[data-room="0"] .haven-spatial-world{background-position:center,0% center,center}
 .haven-spatial[data-room="2"] .haven-spatial-world{background-position:center,100% center,center}
@@ -811,16 +811,16 @@ html[data-haven-motion="reduced"] .haven-spatial *,html[data-haven-motion="reduc
 @media(forced-colors:active){.haven-spatial-world{background:Canvas}.haven-spatial-pane{background:Canvas!important;color:CanvasText;border:2px solid CanvasText;box-shadow:none;backdrop-filter:none}.haven-spatial-pane h1,.haven-spatial-pane p,.haven-spatial-eyebrow,.haven-spatial-controls p{color:CanvasText;text-shadow:none}.haven-spatial-pane::before,.haven-spatial-pane::after{display:none}.haven-spatial-dots span{background:ButtonText}.haven-spatial-dots button[aria-pressed="true"] span{background:Highlight}}
 /* Retain the same artwork inside expanded workspaces with a readable scrim. */
 html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]){
- background-image:linear-gradient(115deg,#efe4d2d9,#efe4d2a8 50%,#c9b5cb80),url("/art/haven-spatial-art.webp");background-position:center,center;background-size:cover;background-color:#e8dfcf;
+ background-image:linear-gradient(115deg,#efe4d2d9,#efe4d2a8 50%,#c9b5cb80),var(--haven-art,url("/art/haven-spatial-art.webp"));background-position:center,center;background-size:cover;background-color:#e8dfcf;
 }
 html[data-haven="independent"].dark .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]){
- background-image:linear-gradient(115deg,#04141bdb,#071d21a3 50%,#0a19236e),url("/art/haven-spatial-art.webp");background-color:#0c2537;
+ background-image:linear-gradient(115deg,#04141bdb,#071d21a3 50%,#0a19236e),var(--haven-art,url("/art/haven-spatial-art.webp"));background-color:#0c2537;
 }
 html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-hq-header{
- background-image:linear-gradient(90deg,#031319fa,#071a1fdc 40%,#071a1f44 78%,#071a1f55),url("/art/haven-spatial-art.webp");
+ background-image:linear-gradient(90deg,#031319fa,#071a1fdc 40%,#071a1f44 78%,#071a1f55),var(--haven-art,url("/art/haven-spatial-art.webp"));
 }
 html[data-haven="independent"] .haven-experience[data-spatial="workspace"]:not([data-contrast="high"]) .haven-atlas-panel{
- background-image:radial-gradient(ellipse at center,#244e45a8 0,transparent 50%),linear-gradient(140deg,#0b252dbf,#101f2dc7 85%),url("/art/haven-spatial-art.webp");
+ background-image:radial-gradient(ellipse at center,#244e45a8 0,transparent 50%),linear-gradient(140deg,#0b252dbf,#101f2dc7 85%),var(--haven-art,url("/art/haven-spatial-art.webp"));
 }
 
 /* Portal header selects a scene; expanded header links still navigate. */
@@ -858,11 +858,11 @@ html[data-haven="independent"].dark :is(.haven-experience[data-spatial="workspac
 html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]){
  --haven-ink:var(--scene-ink);--haven-soft:var(--scene-muted);--haven-glass:var(--scene-glass);--haven-line:var(--scene-edge);
  min-height:100svh;color:var(--scene-ink);
- background:linear-gradient(180deg,#111c3033,transparent 28%,#111b3066),url("/art/haven-spatial-art.webp") var(--scene-position) center/cover no-repeat,var(--scene-bg);
+ background:linear-gradient(180deg,#111c3033,transparent 28%,#111b3066),var(--haven-art,url("/art/haven-spatial-art.webp")) var(--scene-position) center/cover no-repeat,var(--scene-bg);
  background-attachment:fixed;
 }
 html[data-haven="independent"].dark :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]){
- background:linear-gradient(145deg,#10203140,#171a3050 70%,#111b3080),url("/art/haven-spatial-art.webp") var(--scene-position) center/cover no-repeat,var(--scene-bg);
+ background:linear-gradient(145deg,#10203140,#171a3050 70%,#111b3080),var(--haven-art,url("/art/haven-spatial-art.webp")) var(--scene-position) center/cover no-repeat,var(--scene-bg);
  background-attachment:fixed;
 }
 /* The tools library is a deliberate disclosure, available on every screen size.
@@ -964,3 +964,33 @@ html[data-haven-motion="reduced"] .haven-scene-flow *{animation:none!important;t
 /* Overscan the original art so room positioning has space to shift even on 16:9 displays. */
 @media(min-width:851px) and (min-aspect-ratio:16/9){html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]){background-size:cover,115% auto,cover}}
 @media(min-width:851px) and (max-aspect-ratio:16/9){html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow):not([data-contrast="high"]){background-size:cover,auto 115%,cover}}
+
+/* Personal artwork collection, shared across portal, workspaces and focused flows. */
+.haven-atmospheres{position:relative;z-index:6;max-width:1392px;margin:16px auto;padding:clamp(14px,2vw,24px);width:calc(100% - 48px);border:1px solid #d4b98e;border-radius:5px;background:#121c2af5;color:#fff1e4;box-shadow:inset 0 1px 0 #ffedcc80,0 16px 40px #07132170;backdrop-filter:blur(16px)}
+.haven-atmosphere-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.haven-atmosphere-heading h2{font-family:var(--font-display);font-size:clamp(24px,3vw,34px);line-height:1.15;margin-bottom:6px}
+.haven-atmosphere-heading p,.haven-atmosphere-message{font-size:13px;color:#e5d8df;line-height:1.5}
+.haven-atmosphere-message{margin-top:12px}
+.haven-atmosphere-close{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border:1px solid #c9ad87;border-radius:4px;background:transparent;color:inherit}
+.haven-atmosphere-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:12px}
+.haven-atmosphere-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:6px 6px 12px;min-width:0;border:1px solid #957d6c;border-radius:4px;background:#222c3a;color:#fff1e4;transition:box-shadow .2s,border-color .2s}
+.haven-atmosphere-card:not(:disabled):is(:hover,:focus-visible),.haven-atmosphere-card[aria-pressed="true"]{border-color:#fff2ce;box-shadow:0 0 14px #f9d3a780,inset 0 0 0 1px #ffdda8}
+.haven-atmosphere-card:disabled{cursor:not-allowed}
+.haven-atmosphere-image{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:2px;background:#101825;color:#e5d8df}
+.haven-atmosphere-image img{display:block;width:100%;height:100%;object-fit:cover}
+.haven-atmosphere-image>span:not(.haven-atmosphere-check){display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px}
+.haven-atmosphere-check{position:absolute;top:6px;right:6px;display:grid;place-items:center;background:#f5dfb8;color:#242029;width:28px;height:28px;border-radius:50%;box-shadow:0 2px 8px #101825bb}
+.haven-atmosphere-name{padding-inline:5px;font-weight:600;font-size:14px;line-height:1.35}
+.haven-atmosphere-description{padding-inline:5px;color:#e5d8df;font-size:12px;line-height:1.35}
+.haven-atmospheres button:focus-visible{outline:3px solid #fff3c9;outline-offset:3px}
+.haven-atmosphere-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+html[data-haven="independent"] :is(.haven-experience[data-spatial="workspace"],.haven-scene-flow)[data-atmosphere]:not([data-atmosphere="everyday-reverie"]){--scene-position:50%}
+.haven-experience[data-atmosphere]:not([data-atmosphere="everyday-reverie"]) .haven-spatial .haven-spatial-world{background-position:center,center,center}
+.haven-experience[data-contrast="high"] .haven-atmospheres{background:#101820;color:white;border:2px solid white;backdrop-filter:none;box-shadow:none}
+.haven-experience[data-contrast="high"] .haven-atmosphere-card{background:#101820;color:white;border-color:white;box-shadow:none}
+.haven-experience[data-contrast="high"] .haven-atmosphere-card[aria-pressed="true"]{outline:3px solid white;outline-offset:2px}
+.haven-experience[data-contrast="high"] :is(.haven-atmosphere-heading p,.haven-atmosphere-message,.haven-atmosphere-description){color:white}
+@media(max-width:700px){.haven-atmospheres{width:calc(100% - 24px);margin:12px auto}.haven-atmosphere-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html[data-haven-motion="reduced"] .haven-atmosphere-card{transition:none}
+@media(prefers-reduced-motion:reduce){.haven-atmosphere-card{transition:none}}
+@media(forced-colors:active){.haven-atmospheres,.haven-atmosphere-card,.haven-atmosphere-image,.haven-atmosphere-close{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important;box-shadow:none!important;backdrop-filter:none}.haven-atmosphere-card[aria-pressed="true"]{outline:3px solid Highlight!important}.haven-atmosphere-description,.haven-atmosphere-heading p,.haven-atmosphere-message{color:CanvasText!important}.haven-atmosphere-check{background:Highlight;color:HighlightText}}

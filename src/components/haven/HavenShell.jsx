@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useTheme } from "next-themes";
-import { Compass, BookOpen, Layers, Sparkles, Sun, Moon, Settings, Search, Menu, SlidersHorizontal, NotebookPen, CalendarDays, Wallet, Fingerprint, Brain, ListChecks, ChartNoAxesCombined, LockKeyhole, CircleHelp } from "lucide-react";
+import { Compass, BookOpen, Layers, Sparkles, Sun, Moon, Settings, Search, Menu, SlidersHorizontal, NotebookPen, CalendarDays, Wallet, Fingerprint, Brain, ListChecks, ChartNoAxesCombined, LockKeyhole, CircleHelp, Images } from "lucide-react";
 import { useProfile } from "@/lib/data";
 import { DEFAULT_VIEW, normalizeView } from "./view-preferences.js";
 import { SpatialPortal } from "./SpatialPortal";
+import { AtmosphereGallery,useAtmosphereImages } from "./AtmosphereGallery";
+import { DEFAULT_ATMOSPHERE,artworkForSelection } from "./atmospheres.js";
 import { ENVIRONMENTS,environmentForPath,entryRoute } from "./spatial-navigation.js";
 
 const places=[{to:"/",label:"Headquarters",icon:Compass,exact:true},{to:"/academy",label:"Academy",icon:BookOpen},{to:"/execution",label:"Execution",icon:Layers}];
@@ -30,6 +32,11 @@ export function HavenShell({children}){
   const [view,setView]=useState(DEFAULT_VIEW);
   const [ready,setReady]=useState(false);
   const [open,setOpen]=useState(false);
+  const [gallery,setGallery]=useState(false);
+  const galleryButton=useRef(null);
+  const images=useAtmosphereImages(view.atmosphere,gallery);
+  const artwork=artworkForSelection(view.atmosphere,images);
+  const artworkStyle=artwork.path?{"--haven-art":`url("${artwork.path}")`}:images[DEFAULT_ATMOSPHERE]?.status==="missing"?{"--haven-art":"none"}:undefined;
   const [mobile,setMobile]=useState(false);
   const environment=environmentForPath(pathname);
   const scene=ENVIRONMENTS[environment];
@@ -43,7 +50,7 @@ export function HavenShell({children}){
     if(!ready)return;
     try{window.localStorage.setItem(KEY,JSON.stringify(view));}catch{/* current session remains usable */}
   },[view,ready]);
-  useEffect(()=>{setMobile(false);setOpen(false);if(portalOrigin.current!==pathname){portalOrigin.current=pathname;setPortal(false);setRoom(environmentForPath(pathname));}if(entering.current){entering.current=false;mainRef.current?.focus({preventScroll:true});}},[pathname]);
+  useEffect(()=>{setMobile(false);setOpen(false);setGallery(false);if(portalOrigin.current!==pathname){portalOrigin.current=pathname;setPortal(false);setRoom(environmentForPath(pathname));}if(entering.current){entering.current=false;mainRef.current?.focus({preventScroll:true});}},[pathname]);
   const previousPath=useRef(pathname);
   useEffect(()=>{if(["/settings","/onboarding"].includes(previousPath.current)&&pathname!==previousPath.current)reload();previousPath.current=pathname;},[pathname,reload]);
   const reduced=view.motion==="reduced"||Boolean(profile?.reduced_motion);
@@ -56,10 +63,10 @@ export function HavenShell({children}){
     root.dataset.havenText=larger?"large":"normal";
     return ()=>{delete root.dataset.havenMotion;delete root.dataset.havenContrast;delete root.dataset.havenText;};
   },[reduced,high,larger]);
-  function showPortal(){setRoom(environmentForPath(pathname));setPortal(true);setMobile(false);setOpen(false);requestAnimationFrame(()=>document.querySelector(".haven-spatial-stage")?.focus({preventScroll:true}));}
-  function enterRoom(i){setPortal(false);setRoom(i);const to=entryRoute(pathname,i);if(pathname!==to){entering.current=true;navigate({to});}else requestAnimationFrame(()=>mainRef.current?.focus({preventScroll:true}));}
+  function showPortal(){setRoom(environmentForPath(pathname));setPortal(true);setMobile(false);setOpen(false);setGallery(false);requestAnimationFrame(()=>document.querySelector(".haven-spatial-stage")?.focus({preventScroll:true}));}
+  function enterRoom(i){setGallery(false);setPortal(false);setRoom(i);const to=entryRoute(pathname,i);if(pathname!==to){entering.current=true;navigate({to});}else requestAnimationFrame(()=>mainRef.current?.focus({preventScroll:true}));}
   const patch=(value)=>setView(v=>normalizeView({...v,...value}));
-  const attributes={"data-density":view.density,"data-contrast":high?"high":"rich","data-plain":view.plain?"true":"false","data-focus":view.focus?"true":"false"};
+  const attributes={style:artworkStyle,"data-atmosphere":artwork.id,"data-density":view.density,"data-contrast":high?"high":"rich","data-plain":view.plain?"true":"false","data-focus":view.focus?"true":"false"};
   if(pathname==="/onboarding")return <div className="haven-onboarding-shell haven-scene-flow" data-scene="1" {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><main id="main">{children}</main></div>;
   if(studio||immersive)return <div className="haven-legacy-flow haven-scene-flow" data-scene={environment} {...attributes}><a className="sr-only-focusable" href="#main">Skip to content</a><div className="haven-scene-escape"><Link to={studio?"/academy":"/execution"} className="haven-scene-back"><span aria-hidden="true">←</span> {studio?"Academy":"Execution"}</Link><span>HAVEN · {studio?"Learning sanctuary":"Focused workspace"}</span></div><main id="main" className={immersive?"mx-auto max-w-3xl px-4 py-6 sm:px-6":""}>{children}</main><Link className="haven-return" to={studio?"/academy":"/execution"}>Return to {studio?"Academy":"Execution"}</Link></div>;
   return <div className="haven-shell haven-experience" data-spatial={portal?"portal":"workspace"} data-room={room} data-scene={environment} data-tools-open={mobile?"true":"false"} data-environment={pathname==="/academy"?"academy":pathname==="/execution"?"execution":pathname==="/"?"hq":"department"} {...attributes}>
@@ -71,7 +78,8 @@ export function HavenShell({children}){
         {!portal&&<button className="haven-spatial-return" type="button" onClick={showPortal}>Environments <span aria-hidden="true">✧</span></button>}
         <Link className="haven-icon-button" to="/search" aria-label="Search your records" title="Search"><Search size={19}/></Link>
         <button className="haven-icon-button" onClick={()=>setTheme(dark?"light":"dark")} type="button" aria-label={dark?"Switch to Antique Reverie light theme":"Switch to Enchanted Forest dark theme"}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button>
-        <button className="haven-icon-button" type="button" aria-expanded={open} aria-controls="haven-view-controls" aria-label="Appearance and accessibility" onClick={()=>setOpen(v=>!v)}><SlidersHorizontal size={19}/></button>
+        <button className="haven-icon-button" type="button" aria-expanded={open} aria-controls="haven-view-controls" aria-label="Appearance and accessibility" onClick={()=>{setGallery(false);setOpen(v=>!v);}}><SlidersHorizontal size={19}/></button>
+        <button ref={galleryButton} className="haven-spatial-return haven-atmosphere-toggle" type="button" aria-expanded={gallery} aria-controls="haven-atmospheres" onClick={()=>{setOpen(false);setGallery(v=>!v);}}><Images size={18} aria-hidden="true"/>Atmospheres</button>
         {!portal&&!view.focus&&<button className="haven-spatial-return haven-tools-toggle" type="button" aria-expanded={mobile} aria-controls="haven-tools" onClick={()=>setMobile(v=>!v)}><Menu size={18} aria-hidden="true"/>{mobile?"Hide tools":"Tools"}</button>}
       </div>
     </header>
@@ -86,6 +94,7 @@ export function HavenShell({children}){
       <label><input type="checkbox" checked={view.focus} onChange={e=>patch({focus:e.target.checked})}/> Focus layout (hide side navigation)</label>
       <button className="haven-inline" type="button" onClick={()=>setView(DEFAULT_VIEW)}>Reset display preferences</button>
     </section>}
+    {gallery&&<AtmosphereGallery selected={view.atmosphere} images={images} highContrast={high} onSelect={id=>patch({atmosphere:id})} onClose={()=>{setGallery(false);galleryButton.current?.focus();}}/>}
     {portal&&<SpatialPortal active={room} onSelect={setRoom} onEnter={enterRoom} reduced={reduced}/>}
     <div className="haven-workbench" hidden={portal}>
       <aside className={"haven-toolrail "+(mobile?"is-open":"")} id="haven-tools" hidden={!mobile||view.focus}>

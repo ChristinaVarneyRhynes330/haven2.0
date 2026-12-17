@@ -30,3 +30,8 @@ src/routeTree.gen.ts
 
 # Local link to a Base44 app, written by `base44 link`
 base44/.app.jsonc
+
+# Personal artwork (local preview only; public assets are served if deployed)
+/public/art/haven-spatial-art.webp
+/public/art/atmospheres/
+/artwork-inventory.json
