@@ -5,6 +5,9 @@ Status: proposed governing specification based on the agreed product vision. Det
 
 Companion specifications: [Experience & Journey Architecture](EXPERIENCE_ARCHITECTURE.md) · [Visual & Sensory Architecture](VISUAL_ARCHITECTURE.md) · [Delivery & Acceptance Gates](DELIVERY_GATES.md).
 
+## Corrective delivery control (2026-12-16)
+Use the [HAVEN Corrective Program](corrective-program/README.md) for the founder-directed corrective sequence, evidence requirements, change control and implementation checklist. It preserves the product intent below while requiring current founder-approved visual and interaction targets before new UI implementation. Its no-mock-personal-data, $0, local/private artwork, branch preservation, and explicit release approval constraints govern corrective work. Previous visual suggestions are not approvals.
+
 ## 0. The product constitution
 
 HAVEN is a private, neurodivergent-first human development environment: a place to understand one's circumstances, acquire meaningful knowledge, develop personal capabilities, and build systems that support intentional living. It is not a task manager, a motivational app, a course storefront, a financial dashboard, a therapist, or a chatbot with tools attached. Those categories contain useful mechanisms, not its defining purpose.

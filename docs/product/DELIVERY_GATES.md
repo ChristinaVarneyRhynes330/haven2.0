@@ -1,6 +1,9 @@
 # HAVEN | Delivery & Acceptance Gates
 Companion to [Master Blueprint](MASTER_BLUEPRINT.md). Implementation policy proposal for the migration branch. All statuses below distinguish evidence from intended work.
 
+## Corrective gate sequence (2026-12-16)
+The [Corrective Program roadmap](corrective-program/04_IMPLEMENTATION_ROADMAP.md) operationalizes these gates as P0–P10, including a crosswalk to G0–G7 and a single evidence-based task checklist. Start at P0; no new UI implementation before founder approval of rendered concepts and interactive prototype. Use its [QA and release checks](corrective-program/05_QA_AND_RELEASE_GATES.md) and [decision log](corrective-program/06_PROJECT_LOGS.md) to prevent regression. Optional paid intelligence remains deferred; production requires separate authorization.
+
 ## Baseline
 Source reference d79cc653. Existing independent pilot has auth/data services, an independent build, existing 30-day curriculum, 12 micro-lessons, HQ/Academy/Execution surfaces, and pathway-to-Task code. Prior user output: 57/57 migration tests and zero npm audit findings before the first reconstruction. Latest recorded UI renders. The additional four pathway tests, current build, persistence, full feature parity and cross-account verification are not established by this document. The developer database exists; no database or billing changes made here.
 

@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## HAVEN corrective development controls
+
+For work on the HAVEN independent design branch, start with [Corrective Program & Delivery Control Center](docs/product/corrective-program/README.md), its roadmap, decision log and relevant acceptance checks. Preserve the functional migration candidate and main. The current phase starts at P0: establish an actual local baseline and obtain founder alignment before new implementation. Prior to new UI integration, require an explicitly approved rendered visual target and interactive prototype (P2/P3). For every subsequent slice document scope, exact SHA, actual tests and rendered evidence, regressions, decisions and next task; mark only verified checklist items. No mock personal records, private artwork upload or commit, unauthorized schema/data changes, paid services, production deployment, or force push. A missing renderer/test environment is a blocker, not an acceptance pass. See the linked program for full constraints and separately authorized production gates.
+
 ## Project Context
 
 This is a Base44 app repository built with **TanStack Start** (React 19, plain JavaScript — no TypeScript): file-based routes, server functions and server routes, server-side rendering by default. Treat it as user-owned application code, keep changes focused on the user's request, and preserve the conventions below.
