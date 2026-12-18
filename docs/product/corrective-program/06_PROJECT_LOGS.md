@@ -64,3 +64,14 @@ Start with CA-01–CA-17 as open corrective findings; individual reproducible is
 
 ## Session handoff — planning kickoff
 Date: 2026-12-16. Branch: design/atelier-preview, parent ae0eadcad02ee6e5b87d415a14b058df89aab3a6. P0-01 verified remotely; no other boxes marked. Planning pack prepared for review. No production changes, secrets, artwork, schema, or code in pack. Next task P0-02 founder review, then P0-03 local before evidence and exact SHA; do not restyle. Full app tests and rendering not run for this documentation pack.
+
+
+## Session handoff — 2026-12-18 visual construction planning
+Branch: design/atelier-preview. Starting remote commit 76cd9bc7a32170165b4e3b42ed49b9913a0fbef1. Founder supplied 17 visual concepts and expressly requires explicit visual and layout definition before implementation. See [08 visual construction contract](08_VISUAL_CONSTRUCTION_CONTRACT.md), introduced at 2283ca6f63df5c1ddc90bb025a046447b4938f05; control center link at 6a3c82d8f221d644834c25749b68f8883f3aef89.
+- D-012 CONFIRMED: define visual/layout explicitly before any application design implementation (founder request 2026-12-18); P2/P3 rendered approval remains mandatory.
+- D-013 PROPOSED: use R09/R10 for everyday hierarchy, R05/R08 glass, R01/R02/R06 atmospheric variants; 12-column adaptive grid, explicit material planes and nine layout families. D-V01–08 decisions remain open; these are proposals, not approved designs.
+- E-007: 17 founder-submitted concept screenshots in conversation; indexed by visible attachment order, private originals not uploaded or committed. These are artistic references, not verified application renders or actual records.
+- Prior continuation reported 178/178 migration tests on reconstructed pinned source and five validated artwork ZIP images; raw outputs/SHA not independently reverified this session. Not counted as P0 pass. Existing checklist unchanged.
+- Work scope: docs-only draft, reference mapping, screen placement, dimensions, material/color/type/interaction/state criteria; no application code, lockfile, artwork, backend, deployment or paid service changes. No runtime tests or rendered design QA performed for this documentation change.
+- Risks/blockers: actual local checkout/viewport/art loading, complete build/lint/runtime/security baseline, P1 scope approval, P2 rendered visual comparison and P3 interactive prototype pending. Exact crop/asset mapping, logo/font/token choice and touch/performance measurements still open.
+- Next: P0-02/P0-03 founder scope and local evidence, then remaining P0 tasks; review D-V01–08 and render comparable design frames when gate permits. Do not advance checklist or restyle application just because this contract exists. Revert docs-only changes if needed without touching protected branches.
